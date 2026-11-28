@@ -75,10 +75,15 @@
 }
 
 .paciente__foto{
+  display: grid;
+  place-items: center;
   width: 64px;
   height: 84px;
+  background-color: var(--input-bg);
   border-radius: 8px;
-  object-fit: cover;
+  color: var(--brand);
+  font-size: 22px;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
@@ -167,16 +172,19 @@
 .step__line--done{ background-color: var(--brand); }
 
 .card__actions{
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-top: 18px;
 }
 
 .card__actions .btn{
-  flex: 1;
   justify-content: center;
 }
 
+.btn-ausencia{
+  grid-column: 1 / -1;
+}
 
 .alerta{
   background-color: var(--brand-light);
@@ -209,6 +217,8 @@
   min-width: 0;
 }
 
+.agenda__item[hidden]{ display: none; }
+
 .agenda__iniciais{
   width: 30px;
   height: 30px;
@@ -216,6 +226,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  background-color: #e2e0de;
   font-size: 12px;
   font-weight: 700;
   color: var(--brand);
@@ -267,6 +278,10 @@
   color: #2e7d32;
 }
 
+.badge-status--cancelado{
+  background-color: var(--brand-light);
+  color: var(--brand-dark);
+}
 
 .paginacao{
   display: flex;
