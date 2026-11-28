@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('imagem_campanha')) {
+            return;
+        }
+
         Schema::create('imagem_campanha', function (Blueprint $table): void {
             $table->unsignedBigInteger('id_evento')->primary();
             $table->foreign('id_evento')->references('id_evento')->on('evento')->cascadeOnDelete();

@@ -12,12 +12,28 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('pedido')) {
+            return;
+        }
+
         Schema::table('pedido', function (Blueprint $table): void {
-            $table->string('tipo_sanguineo_ped', 3)->nullable();
-            $table->string('urgencia_ped', 20)->nullable();
-            $table->string('paciente_setor_ped')->nullable();
-            $table->dateTime('data_hora_envio_ped')->nullable();
+            if (! Schema::hasColumn('pedido', 'tipo_sanguineo_ped')) {
+                $table->string('tipo_sanguineo_ped', 3)->nullable();
+            }
+            if (! Schema::hasColumn('pedido', 'urgencia_ped')) {
+                $table->string('urgencia_ped', 20)->nullable();
+            }
+            if (! Schema::hasColumn('pedido', 'paciente_setor_ped')) {
+                $table->string('paciente_setor_ped')->nullable();
+            }
+            if (! Schema::hasColumn('pedido', 'data_hora_envio_ped')) {
+                $table->dateTime('data_hora_envio_ped')->nullable();
+            }
         });
+
+        if (! Schema::hasColumn('pedido', 'tipo_sanguineo_ped') || ! Schema::hasColumn('pedido', 'desc_ped')) {
+            return;
+        }
 
         foreach (['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'] as $tipo) {
             DB::table('pedido')->whereNull('tipo_sanguineo_ped')
@@ -31,8 +47,16 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (! Schema::hasTable('pedido')) {
+            return;
+        }
+
         Schema::table('pedido', function (Blueprint $table): void {
-            $table->dropColumn(['tipo_sanguineo_ped', 'urgencia_ped', 'paciente_setor_ped', 'data_hora_envio_ped']);
+            foreach (['tipo_sanguineo_ped', 'urgencia_ped', 'paciente_setor_ped', 'data_hora_envio_ped'] as $column) {
+                if (Schema::hasColumn('pedido', $column)) {
+                    $table->dropColumn($column);
+                }
+            }
         });
     }
 };

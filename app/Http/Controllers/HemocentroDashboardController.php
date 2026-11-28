@@ -24,7 +24,7 @@ class HemocentroDashboardController extends Controller
             ->groupBy('blood_type')
             ->pluck('total', 'blood_type');
 
-        return view('hemocentro.Hem_Tela_Inicial', [
+        return view('gestao.hemocentro.Hem_Tela_Inicial', [
             'consultedAt' => $consultedAt,
             'stockTotal' => $stockByType->sum(),
             'stockByType' => $stockByType,

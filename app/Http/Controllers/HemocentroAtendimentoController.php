@@ -42,7 +42,7 @@ class HemocentroAtendimentoController extends Controller
                 'status' => $this->appointmentStatus($appointment),
             ]);
 
-        return view('hemocentro.Hem_Atendimento', compact('agendamentos'));
+        return view('gestao.hemocentro.Hem_Atendimento', compact('agendamentos'));
     }
 
     public function confirmarChegada(Request $request, string $protocolo): JsonResponse

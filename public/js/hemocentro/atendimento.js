@@ -1,36 +1,25 @@
 const agendaEl = document.getElementById('agenda');
-const agendamentos = Array.from(agendaEl.querySelectorAll('.agenda__item'));
 const paginacaoEl = document.getElementById('paginacao');
+const linkTodos = document.getElementById('linkTodos');
 const btnConfirmarChegada = document.getElementById('btnConfirmarChegada');
 const btnDoacaoRealizada = document.getElementById('btnDoacaoRealizada');
-const btnAusencia = document.getElementById('btnAusencia');
-const modalAusencia = document.getElementById('modalAusencia');
-const atendimentoErro = document.getElementById('atendimentoErro');
-const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+const attendanceFeedback = document.getElementById('attendanceFeedback');
 
-const badgeHorarioEl = document.getElementById('badgeHorario');
-const pacienteIniciaisEl = document.getElementById('pacienteIniciais');
-const pacienteNomeEl = document.getElementById('pacienteNome');
-const pacienteTipoEl = document.getElementById('pacienteTipo');
-const pacienteCpfEl = document.getElementById('pacienteCpf');
-const passos = document.querySelectorAll('.stepper .step');
-const linhas = document.querySelectorAll('.stepper .step__line');
+const agendamentos = [
+  { nome: 'Maria Silva', horario: '08:00', status: 'Finalizado' },
+  { nome: 'Jesse Pinkman', horario: '09:30', status: 'Agendado' },
+  { nome: 'Ana Souza', horario: '10:15', status: 'Agendado' },
+  { nome: 'Carlos Pereira', horario: '11:00', status: 'Agendado' },
+  { nome: 'Fernanda Costa', horario: '13:30', status: 'Atrasado' },
+  { nome: 'Pedro Almeida', horario: '14:45', status: 'Agendado' },
+  { nome: 'Juliana Ramos', horario: '16:00', status: 'Agendado' },
+  { nome: 'Roberto Nunes', horario: '17:30', status: 'Agendado' },
+];
+
 const ITENS_POR_PAGINA = 6;
-
-const situacoes = new Map([
-  ['agendado', { rotulo: 'Agendado', classe: 'agendado', etapa: 1 }],
-  ['atrasado', { rotulo: 'Atrasado', classe: 'atrasado', etapa: 1 }],
-  ['chegou', { rotulo: 'Em Andamento', classe: 'em-andamento', etapa: 2 }],
-  ['concluido', { rotulo: 'Finalizado', classe: 'finalizado', etapa: 3 }],
-  ['cancelado', { rotulo: 'Cancelado', classe: 'cancelado', etapa: -1 }]
-]);
-const indisponivel = { rotulo: 'Indisponível', classe: 'agendado', etapa: 0 };
-
-let pacienteAtual = agendamentos.find(item => item.dataset.status === 'chegou')
-  ?? agendamentos.find(item => situacoes.get(item.dataset.status)?.etapa === 1)
-  ?? agendamentos[0];
-let paginaAtual = Math.floor(agendamentos.indexOf(pacienteAtual) / ITENS_POR_PAGINA) + 1;
-let enviando = false;
+const STATUS_CLASSE = { Agendado: 'badge-status--agendado', 'Em Andamento': 'badge-status--em-andamento', Atrasado: 'badge-status--atrasado', Finalizado: 'badge-status--finalizado' };
+let paginaAtual = 1;
+let atendimentoConfirmado = false;
 
 function iniciaisDe(nome) {
   const partes = nome.trim().split(/\s+/);
@@ -39,137 +28,65 @@ function iniciaisDe(nome) {
 
 function renderizarAgenda() {
   const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
-  agendamentos.forEach((item, indice) => {
-    item.hidden = indice < inicio || indice >= inicio + ITENS_POR_PAGINA;
-    item.classList.toggle('agenda__item--atual', item === pacienteAtual);
-    item.setAttribute('aria-pressed', String(item === pacienteAtual));
-    item.querySelector('.agenda__iniciais').textContent = iniciaisDe(item.querySelector('.agenda__nome').textContent);
-
-    const situacao = situacoes.get(item.dataset.status) ?? indisponivel;
-    const badge = item.querySelector('.badge-status');
-    badge.className = 'badge-status badge-status--' + situacao.classe;
-    badge.textContent = situacao.rotulo;
-  });
-
+  const itensPagina = agendamentos.slice(inicio, inicio + ITENS_POR_PAGINA);
+  agendaEl.innerHTML = itensPagina.map((item) => `
+    <li class="agenda__item">
+      <span class="agenda__iniciais">${iniciaisDe(item.nome)}</span>
+      <span class="agenda__nome">${item.nome}</span><span class="agenda__horario">${item.horario}</span>
+      <span class="badge-status ${STATUS_CLASSE[item.status] || ''}">${item.status}</span>
+    </li>`).join('');
   renderizarPaginacao();
 }
 
 function renderizarPaginacao() {
   const totalPaginas = Math.ceil(agendamentos.length / ITENS_POR_PAGINA);
-  if (totalPaginas <= 1) return;
-
-  let html = `<button type="button" class="paginacao__botao" data-pagina="${paginaAtual - 1}" aria-label="Página anterior" ${paginaAtual === 1 ? 'disabled' : ''}>&#8249;</button>`;
-
-  for (let pagina = 1; pagina <= totalPaginas; pagina++) {
-    const ativa = pagina === paginaAtual;
-    html += `<button type="button" class="paginacao__botao${ativa ? ' paginacao__botao--ativo' : ''}" data-pagina="${pagina}" ${ativa ? 'aria-current="page"' : ''}>${pagina}</button>`;
-  }
-
-  html += `<button type="button" class="paginacao__botao" data-pagina="${paginaAtual + 1}" aria-label="Próxima página" ${paginaAtual === totalPaginas ? 'disabled' : ''}>&#8250;</button>`;
-  paginacaoEl.innerHTML = html;
-}
-
-function renderizarPaciente() {
-  const nome = pacienteAtual.querySelector('.agenda__nome').textContent;
-  badgeHorarioEl.textContent = pacienteAtual.querySelector('.agenda__horario').textContent;
-  pacienteIniciaisEl.textContent = iniciaisDe(nome);
-  pacienteNomeEl.textContent = nome;
-  pacienteTipoEl.textContent = 'Tipo Sanguíneo: ' + pacienteAtual.dataset.tipo;
-  pacienteCpfEl.textContent = 'CPF: ' + pacienteAtual.dataset.cpf;
-}
-
-function renderizarPassos() {
-  const { etapa } = situacoes.get(pacienteAtual.dataset.status) ?? indisponivel;
-
-  passos.forEach((passo, indice) => {
-    const circulo = passo.querySelector('.step__circle');
-    const rotulo = passo.querySelector('.step__label');
-    const concluido = indice < etapa;
-    const atual = indice === etapa;
-
-    circulo.classList.toggle('step__circle--done', concluido);
-    circulo.classList.toggle('step__circle--current', atual);
-    circulo.textContent = concluido ? '✓' : '';
-    rotulo.classList.toggle('step__label--current', atual);
-  });
-
-  linhas.forEach((linha, indice) => {
-    linha.classList.toggle('step__line--done', indice < etapa);
-  });
-
-  btnConfirmarChegada.disabled = enviando || etapa !== 1;
-  btnAusencia.disabled = enviando || etapa !== 1;
-  btnDoacaoRealizada.disabled = enviando || etapa !== 2;
-}
-
-async function executarEtapa(url) {
-  enviando = true;
-  atendimentoErro.hidden = true;
-  renderizarPassos();
-
-  try {
-    const resposta = await fetch(url, {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrfToken }
-    });
-
-    if (!resposta.ok) {
-      atendimentoErro.textContent = resposta.status === 409
-        ? 'O status do agendamento mudou. Atualize a página e tente novamente.'
-        : 'Não foi possível salvar o atendimento. Tente novamente.';
-      atendimentoErro.hidden = false;
-      return;
-    }
-
-    const { status } = await resposta.json();
-    pacienteAtual.dataset.status = status;
-    renderizarAgenda();
-  } catch {
-    atendimentoErro.textContent = 'Não foi possível salvar o atendimento. Tente novamente.';
-    atendimentoErro.hidden = false;
-  } finally {
-    enviando = false;
-    renderizarPassos();
-  }
-}
-
-function tratarSelecaoAgenda(event) {
-  const item = event.target.closest('.agenda__item');
-  if (enviando || !item) return;
-
-  pacienteAtual = item;
-  atendimentoErro.hidden = true;
-  renderizarPaciente();
-  renderizarAgenda();
-  renderizarPassos();
+  let html = `<button class="paginacao__botao" data-pagina="anterior" ${paginaAtual === 1 ? 'disabled' : ''} aria-label="Página anterior">&#8249;</button>`;
+  for (let pagina = 1; pagina <= totalPaginas; pagina += 1) html += `<button class="paginacao__botao${pagina === paginaAtual ? ' paginacao__botao--ativo' : ''}" data-pagina="${pagina}">${pagina}</button>`;
+  paginacaoEl.innerHTML = `${html}<button class="paginacao__botao" data-pagina="proxima" ${paginaAtual === totalPaginas ? 'disabled' : ''} aria-label="Próxima página">&#8250;</button>`;
 }
 
 paginacaoEl.addEventListener('click', (event) => {
   const botao = event.target.closest('.paginacao__botao');
   if (!botao || botao.disabled) return;
-
-  paginaAtual = Number(botao.dataset.pagina);
+  const totalPaginas = Math.ceil(agendamentos.length / ITENS_POR_PAGINA);
+  paginaAtual = botao.dataset.pagina === 'anterior' ? paginaAtual - 1 : botao.dataset.pagina === 'proxima' ? paginaAtual + 1 : Number(botao.dataset.pagina);
+  paginaAtual = Math.max(1, Math.min(paginaAtual, totalPaginas));
   renderizarAgenda();
 });
 
-btnConfirmarChegada.addEventListener('click', () => executarEtapa(pacienteAtual.dataset.chegada));
-btnDoacaoRealizada.addEventListener('click', () => executarEtapa(pacienteAtual.dataset.concluir));
-btnAusencia.addEventListener('click', () => {
-  document.getElementById('nomeAusencia').textContent = pacienteNomeEl.textContent;
-  modalAusencia.showModal();
-});
-document.getElementById('btnCancelarAgendamento').addEventListener('click', () => {
-  modalAusencia.close();
-  executarEtapa(pacienteAtual.dataset.ausencia);
-});
-agendaEl.addEventListener('click', tratarSelecaoAgenda);
-agendaEl.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault();
-    tratarSelecaoAgenda(event);
-  }
+btnConfirmarChegada.addEventListener('click', () => {
+  if (atendimentoConfirmado) return;
+  atendimentoConfirmado = true;
+  agendamentos[1].status = 'Em Andamento';
+  btnConfirmarChegada.textContent = 'Presença confirmada';
+  btnConfirmarChegada.disabled = true;
+  btnDoacaoRealizada.disabled = false;
+  attendanceFeedback.textContent = 'Presença de Jesse Pinkman confirmada. Agora registre o resultado da doação.';
+  atualizarEtapa(1);
+  renderizarAgenda();
 });
 
-renderizarPaciente();
+btnDoacaoRealizada.addEventListener('click', () => {
+  if (!atendimentoConfirmado || !window.confirm('Confirmar que a doação de Jesse Pinkman foi realizada?')) return;
+  agendamentos[1].status = 'Finalizado';
+  btnDoacaoRealizada.textContent = 'Doação confirmada';
+  btnDoacaoRealizada.disabled = true;
+  attendanceFeedback.textContent = 'Doação confirmada com sucesso. O status do atendimento foi atualizado para concluído.';
+  atualizarEtapa(2);
+  renderizarAgenda();
+});
+
+function atualizarEtapa(etapaAtual) {
+  document.querySelectorAll('.step').forEach((step, indice) => {
+    const circle = step.querySelector('.step__circle');
+    const label = step.querySelector('.step__label');
+    circle.classList.toggle('step__circle--done', indice < etapaAtual);
+    circle.classList.toggle('step__circle--current', indice === etapaAtual);
+    label.classList.toggle('step__label--current', indice === etapaAtual);
+    if (indice < etapaAtual) circle.innerHTML = '&#10003;';
+  });
+  document.querySelectorAll('.step__line').forEach((line, indice) => line.classList.toggle('step__line--done', indice < etapaAtual));
+}
+
+linkTodos.textContent = 'Ver todos os agendamentos';
 renderizarAgenda();
-renderizarPassos();

@@ -1,3 +1,4 @@
+// ---------- TOAST ----------
 let toastTimer;
 function showToast(msg){
   const toast = document.getElementById('toast');
@@ -7,6 +8,7 @@ function showToast(msg){
   toastTimer = setTimeout(()=> toast.classList.remove('show'), 2600);
 }
 
+// ---------- CAMPOS "ALTERAR" (email / telefone) ----------
 document.querySelectorAll('.btn-alterar').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     const input = document.getElementById(btn.dataset.target);
@@ -25,6 +27,7 @@ document.querySelectorAll('.btn-alterar').forEach(btn=>{
   });
 });
 
+// ---------- EDITAR FOTO ----------
 function triggerPhotoChange(){
   showToast('Selecione uma nova foto de perfil (funcionalidade de upload simulada).');
 }
@@ -34,6 +37,7 @@ document.getElementById('editPhotoLink').addEventListener('click', (e)=>{
   triggerPhotoChange();
 });
 
+// ---------- MODAL ALTERAR SENHA ----------
 const passwordOverlay = document.getElementById('passwordOverlay');
 document.getElementById('changePasswordBtn').addEventListener('click', ()=>{
   document.getElementById('currentPass').value = '';
@@ -65,6 +69,19 @@ document.getElementById('savePasswordBtn').addEventListener('click', ()=>{
   showToast('Senha alterada com sucesso.');
 });
 
+// ---------- SALVAR ALTERAÇÕES ----------
 document.getElementById('saveBtn').addEventListener('click', ()=>{
   showToast('Alterações salvas com sucesso!');
+});
+
+// ---------- ENCERRAR CONTA ----------
+const deleteOverlay = document.getElementById('deleteOverlay');
+document.getElementById('deleteAccountBtn').addEventListener('click', ()=> deleteOverlay.classList.add('show'));
+document.getElementById('deleteClose').addEventListener('click', ()=> deleteOverlay.classList.remove('show'));
+document.getElementById('cancelDelete').addEventListener('click', ()=> deleteOverlay.classList.remove('show'));
+deleteOverlay.addEventListener('click', (e)=>{ if(e.target === deleteOverlay) deleteOverlay.classList.remove('show'); });
+
+document.getElementById('confirmDelete').addEventListener('click', ()=>{
+  deleteOverlay.classList.remove('show');
+  showToast('Conta encerrada com sucesso.');
 });

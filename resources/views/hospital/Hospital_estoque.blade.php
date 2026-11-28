@@ -5,12 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Estoque — Hospital | Hemoglovida</title>
 
-  <link rel="stylesheet" href="{{ asset('/css/hospital/base.css') }}">
-  <link rel="stylesheet" href="{{ asset('/css/hospital/estoque.css') }}">
-  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+  <!-- Lembrete: confira a profundidade das pastas antes de
+       colar isso no seu projeto (quantos "../" precisa) -->
+  <link rel="stylesheet" href="{{ asset('css/hospital/base.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/hospital/estoque.css') }}">
+  <link rel="stylesheet" href="{{ asset('assets/vendor/css/phosphor.css') }}" />
 </head>
 <body>
 
+  <!-- ======================================================
+       HEADER (classes vindas do base.css)
+       ====================================================== -->
   <header>
     <!--Título e logo-->
     <div class="header-left">
@@ -21,15 +26,15 @@
 
       <!--Links da navbar-->
       <nav>
-        <a href="Hospital_estoque.blade.php" class="active">Estoque</a>
-        <a href="Hospital_pedidos.blade.php">Pedidos</a>
+        <a href="Hospital_estoque.html" class="active">Estoque</a>
+        <a href="Hospital_pedidos.html">Pedidos</a>
       </nav>
     </div>
 
     <!--Ícone de usuário-->
     <div class="user">
       Bem-vindo, Renato Gonçalves
-      <a href="Hospital_usuario.blade.php">
+      <a href="Hospital_usuario.html">
       <div class="avatar">
         <img src="{{ asset('assets/avatar.jpg') }}" alt="Foto de perfil">
       </div>
@@ -51,6 +56,9 @@
       </div>
     </div>
 
+    <!-- ====================================================
+         BANNER DE ALERTA
+         ==================================================== -->
     <div class="alert-banner">
       <div class="alert-banner__content">
         <div class="alert-banner__icon">!</div>
@@ -62,6 +70,12 @@
       <button class="btn" id="btnRequisicao">Fazer Requisição Agora</button>
     </div>
 
+    <!-- ====================================================
+         CARTÕES POR TIPO SANGUÍNEO
+         Cada .stock-card representa um tipo. A classe extra
+         "stock-card--critical" só entra quando o estoque
+         está abaixo do mínimo (aí também aparece o badge).
+         ==================================================== -->
     <div class="stock-grid">
 
       <!-- O- (crítico) -->
@@ -237,6 +251,9 @@
 
     </div><!-- /.stock-grid -->
 
+    <!-- ====================================================
+         GRÁFICO DE CONSUMO (mock estático, sem JS)
+         ==================================================== -->
     <div class="chart-card">
       <div class="chart-card__head">
         <h2>Consumo de Estoque</h2>
@@ -253,38 +270,45 @@
         </div>
       </div>
 
-      <div class="bar-chart">
+      <!-- As alturas abaixo são fixas só pra representar o
+           visual do gráfico. Em um projeto real, essas
+           alturas viriam do banco de dados via JS/PHP. -->
+      <div class="chart-scale" aria-hidden="true"><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span></div>
+      <div class="bar-chart" aria-label="Consumo semanal: semana 1, 40 saídas e 54 entradas; semana 2, 63 saídas e 50 entradas; semana 3, 27 saídas e 77 entradas; semana 4, 59 saídas e 65 entradas.">
         <div class="bar-chart__week">
           <div class="bar-chart__bars">
-            <div class="bar-chart__bar bar-chart__bar--saidas" style="height: 80px;"></div>
-            <div class="bar-chart__bar bar-chart__bar--entradas" style="height: 108px;"></div>
+            <div class="bar-chart__bar bar-chart__bar--saidas" style="height: 80px;"><span>40</span></div>
+            <div class="bar-chart__bar bar-chart__bar--entradas" style="height: 108px;"><span>54</span></div>
           </div>
           <span class="bar-chart__label">SEMANA 1</span>
         </div>
         <div class="bar-chart__week">
           <div class="bar-chart__bars">
-            <div class="bar-chart__bar bar-chart__bar--saidas" style="height: 126px;"></div>
-            <div class="bar-chart__bar bar-chart__bar--entradas" style="height: 99px;"></div>
+            <div class="bar-chart__bar bar-chart__bar--saidas" style="height: 126px;"><span>63</span></div>
+            <div class="bar-chart__bar bar-chart__bar--entradas" style="height: 99px;"><span>50</span></div>
           </div>
           <span class="bar-chart__label">SEMANA 2</span>
         </div>
         <div class="bar-chart__week">
           <div class="bar-chart__bars">
-            <div class="bar-chart__bar bar-chart__bar--saidas" style="height: 54px;"></div>
-            <div class="bar-chart__bar bar-chart__bar--entradas" style="height: 153px;"></div>
+            <div class="bar-chart__bar bar-chart__bar--saidas" style="height: 54px;"><span>27</span></div>
+            <div class="bar-chart__bar bar-chart__bar--entradas" style="height: 153px;"><span>77</span></div>
           </div>
           <span class="bar-chart__label">SEMANA 3</span>
         </div>
         <div class="bar-chart__week">
           <div class="bar-chart__bars">
-            <div class="bar-chart__bar bar-chart__bar--saidas" style="height: 117px;"></div>
-            <div class="bar-chart__bar bar-chart__bar--entradas" style="height: 130px;"></div>
+            <div class="bar-chart__bar bar-chart__bar--saidas" style="height: 117px;"><span>59</span></div>
+            <div class="bar-chart__bar bar-chart__bar--entradas" style="height: 130px;"><span>65</span></div>
           </div>
           <span class="bar-chart__label">SEMANA 4</span>
         </div>
       </div>
     </div>
 
+    <!-- ====================================================
+         TABELA DE INVENTÁRIO DETALHADO
+         ==================================================== -->
      <div class="table-card">
     <div class="table-card__head">
       <h2>Inventário Detalhado</h2>
@@ -337,6 +361,8 @@
             <td><button class="table-action-btn" data-abrir-inventario data-bolsa="H-1236">Ver</button></td>
           </tr>
           <tr>
+            <!-- #H-1237 não tem mock ainda (veja o TODO no
+                 estoque-modal.js) — por isso, sem botão "Ver" por enquanto -->
             <td>#H-1237</td>
             <td><span class="blood-tag">B-</span></td>
             <td>Hospital Santa Casa</td>
@@ -372,6 +398,7 @@
 
     <div class="modal__body">
 
+      <!-- ---- Seção 1: Controle Interno (editável pelo hospital) ---- -->
       <div class="modal__section">
         <div class="modal__section-title">Controle Interno</div>
         <div class="modal__grid">
@@ -401,6 +428,7 @@
         </div>
       </div>
 
+      <!-- ---- Seção 2: Informações da Bolsa (só leitura, vem do hemocentro) ---- -->
       <div class="modal__section">
         <div class="modal__section-title">Informações da Bolsa</div>
         <p class="modal__hint">

@@ -21,5 +21,11 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        $this->call(DoadorDemoSeeder::class);
+        $this->call(HemocentroLoginSeeder::class);
+        $this->call(HospitalLoginSeeder::class);
+        $this->call(DemoDataSeeder::class);
+        $this->call(HospitalDemoSeeder::class);
     }
 }

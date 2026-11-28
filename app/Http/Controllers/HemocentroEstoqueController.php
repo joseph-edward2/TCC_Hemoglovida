@@ -64,7 +64,7 @@ class HemocentroEstoqueController extends Controller
             ];
         }
 
-        return view('hemocentro.Hem_Estoque', [
+        return view('gestao.hemocentro.Hem_Estoque', [
             'stockCards' => $stockCards,
             'criticalBloodTypes' => $criticalBloodTypes,
             'criticalStockPercentage' => self::CRITICAL_STOCK_PERCENTAGE,

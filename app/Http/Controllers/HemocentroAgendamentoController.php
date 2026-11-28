@@ -46,7 +46,7 @@ class HemocentroAgendamentoController extends Controller
 
         $center = DB::table('hemocentro')->where('cnes_hem', $cnes)->firstOrFail(['configuracao_agenda', 'versao_agenda']);
 
-        return view('hemocentro.Hem_Agendamento', ['agenda' => [
+        return view('gestao.hemocentro.Hem_Agendamento', ['agenda' => [
             'date' => $today->isSameMonth($month) ? $today->toDateString() : $month->toDateString(),
             'bookings' => $bookings,
             'settings' => json_decode($center->configuracao_agenda ?? 'null', true, flags: JSON_THROW_ON_ERROR),

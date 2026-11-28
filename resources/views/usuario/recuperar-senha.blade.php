@@ -3,19 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>Hemoglovida — Redefinir senha</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="@assetv('assets/vendor/css/inter.css')" />
+  <link rel="stylesheet" href="@assetv('assets/vendor/css/phosphor.css')" />
 
-  <!-- Ícones: biblioteca Phosphor (única fonte de ícones usada no projeto) -->
-  <script src="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2"></script>
-
-  <link rel="stylesheet" href="{{ asset('css/usuario/variables.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/base.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/components.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/auth.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/recuperar-senha.css') }}" />
+  <link rel="stylesheet" href="@assetv('css/usuario/variables.css')" />
+  <link rel="stylesheet" href="@assetv('css/usuario/base.css')" />
+  <link rel="stylesheet" href="@assetv('css/usuario/components.css')" />
+  <link rel="stylesheet" href="@assetv('css/usuario/auth.css')" />
+  <link rel="stylesheet" href="@assetv('css/usuario/recuperar-senha.css')" />
 </head>
 <body>
 
@@ -40,6 +38,7 @@
         </p>
 
         <form id="recuperar-senha-form" novalidate>
+          <p class="form-error" id="erro-form" role="alert" hidden></p>
 
           <!-- E-mail (mesmo padrão de ícone à esquerda usado no Cadastro) -->
           <div class="form-group">
@@ -50,6 +49,7 @@
               </span>
               <input class="form-input" type="email" id="email" name="email" placeholder="exemplo@email.com" required />
             </div>
+            <p class="form-error" id="erro-email" role="alert" hidden></p>
           </div>
 
           <!-- Botão -->
@@ -70,7 +70,7 @@
         </div>
 
         <p class="auth-card__footer">
-          Lembrou a senha? <a href="login.blade.php">Voltar para o login</a>
+          Lembrou a senha? <a href="login.html">Voltar para o login</a>
         </p>
       </div>
     </div>
@@ -79,7 +79,10 @@
 
   <div id="footer-placeholder"></div>
 
-  <script src="{{ asset('js/usuario/components.js') }}"></script>
-  <script src="{{ asset('js/usuario/recuperar-senha.js') }}"></script>
+  <script src="@assetv('js/usuario/components.js')"></script>
+  <script src="@assetv('js/usuario/layout-doador.js')"></script>
+  <script src="@assetv('js/usuario/validators.js')"></script>
+  <script src="@assetv('js/usuario/api.js')"></script>
+  <script src="@assetv('js/usuario/recuperar-senha.js')"></script>
 </body>
 </html>

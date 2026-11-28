@@ -3,33 +3,29 @@
 namespace App\Models;
 
 use Database\Factories\HemocentroFactory;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Hidden(['senha_hem'])]
-class Hemocentro extends Authenticatable
+class Hemocentro extends Model
 {
     /** @use HasFactory<HemocentroFactory> */
     use HasFactory;
 
-    protected $table = 'hemocentro';
+    protected $fillable = [
+        'cnes',
+        'nome',
+        'endereco',
+        'contato',
+    ];
 
-    protected $primaryKey = 'cnes_hem';
-
-    protected $keyType = 'string';
-
-    public $incrementing = false;
-
-    public $timestamps = false;
-
-    public function getAuthPasswordName(): string
+    public function eventos(): HasMany
     {
-        return 'senha_hem';
+        return $this->hasMany(Evento::class);
     }
 
-    protected function casts(): array
+    public function agendamentos(): HasMany
     {
-        return ['senha_hem' => 'hashed'];
+        return $this->hasMany(Agendamento::class);
     }
 }

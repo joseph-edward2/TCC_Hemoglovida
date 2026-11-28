@@ -14,26 +14,27 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (! Schema::hasTable('bolsa_sangue')) {
-            Schema::create('bolsa_sangue', function (Blueprint $table): void {
-                $table->char('isbt', 20)->primary();
-                $table->char('cnes_hem', 7);
-                $table->integer('quant_bolsa')->default(0);
-                $table->string('tipo_bolsa', 50);
-                $table->string('disponibilidade_bolsa', 30);
-                $table->date('data_venc_bolsa')->nullable();
-                $table->foreign('cnes_hem', 'fk_bolsa_hemocentro')
-                    ->references('cnes_hem')->on('hemocentro');
-                $this->addDonationColumns($table);
-            });
-        } elseif (! Schema::hasColumn('bolsa_sangue', 'protocolo_agendamento')) {
-            Schema::table('bolsa_sangue', function (Blueprint $table): void {
-                $this->addDonationColumns($table);
-                $table->date('data_venc_bolsa')->nullable()->change();
-            });
+        if (! Schema::hasTable('bolsa_sangue') || ! Schema::hasTable('agendamento')) {
+            return;
         }
 
-        if (! Schema::hasTable('doacao')) {
+        Schema::table('bolsa_sangue', function (Blueprint $table): void {
+            if (! Schema::hasColumn('bolsa_sangue', 'protocolo_agendamento')) {
+                $table->foreignId('protocolo_agendamento')->nullable()->unique()
+                    ->constrained('agendamento', 'protocolo_agendamento');
+            }
+            if (! Schema::hasColumn('bolsa_sangue', 'data_hora_coleta')) {
+                $table->dateTime('data_hora_coleta')->nullable();
+            }
+            if (! Schema::hasColumn('bolsa_sangue', 'status_bolsa_doacao')) {
+                $table->string('status_bolsa_doacao', 30)->nullable();
+            }
+            if (! Schema::hasColumn('bolsa_sangue', 'volume_ml_doacao')) {
+                $table->decimal('volume_ml_doacao', 6, 2)->nullable();
+            }
+        });
+
+        if (! $this->canMigrateLegacyDoacoes()) {
             return;
         }
 
@@ -51,6 +52,7 @@ return new class extends Migration
                         'quant_bolsa' => 1,
                         'tipo_bolsa' => $doacao->tipo_sanguineo,
                         'disponibilidade_bolsa' => 'em_analise',
+                        'data_venc_bolsa' => now()->addDays(30)->toDateString(),
                         'protocolo_agendamento' => $doacao->protocolo_agendamento,
                         'data_hora_coleta' => $doacao->data_hora_coleta,
                         'status_bolsa_doacao' => $doacao->status_bolsa_doacao,
@@ -60,53 +62,31 @@ return new class extends Migration
         });
     }
 
-    private function addDonationColumns(Blueprint $table): void
+    private function canMigrateLegacyDoacoes(): bool
     {
-        $table->foreignId('protocolo_agendamento')->nullable()->unique()
-            ->constrained('agendamento', 'protocolo_agendamento');
-        $table->dateTime('data_hora_coleta')->nullable();
-        $table->string('status_bolsa_doacao', 30)->nullable();
-        $table->decimal('volume_ml_doacao', 6, 2)->nullable();
+        if (! Schema::hasTable('doacao') || ! Schema::hasTable('doador')) {
+            return false;
+        }
+
+        foreach (['protocolo_agendamento', 'data_hora_coleta', 'status_bolsa_doacao', 'volume_ml_doacao'] as $column) {
+            if (! Schema::hasColumn('doacao', $column)) {
+                return false;
+            }
+        }
+
+        foreach (['protocolo_agendamento', 'cnes_hem', 'cpf_doador'] as $column) {
+            if (! Schema::hasColumn('agendamento', $column)) {
+                return false;
+            }
+        }
+
+        return Schema::hasColumn('doador', 'tipo_sanguineo')
+            && Schema::hasColumn('doador', 'cpf_doador')
+            && Schema::hasColumn('bolsa_sangue', 'protocolo_agendamento');
     }
 
     /**
-     * Restore the collection data to doacao. The old schema has no fields for
-     * stock metadata assigned to bags linked to these collections.
+     * Reverse the migrations.
      */
-    public function down(): void
-    {
-        if (! in_array('2026_11_21_214421_create_bolsa_sangue_table', app('migration.repository')->getRan(), true)) {
-            Schema::dropIfExists('bolsa_sangue');
-
-            return;
-        }
-
-        if (! Schema::hasTable('doacao')) {
-            Schema::create('doacao', function (Blueprint $table): void {
-                $table->unsignedBigInteger('protocolo_agendamento')->primary();
-                $table->dateTime('data_hora_coleta');
-                $table->string('status_bolsa_doacao', 30);
-                $table->decimal('volume_ml_doacao', 6, 2);
-
-                $table->foreign('protocolo_agendamento', 'fk_doacao_agendamento')
-                    ->references('protocolo_agendamento')->on('agendamento');
-            });
-        }
-
-        DB::transaction(function (): void {
-            $columns = ['protocolo_agendamento', 'data_hora_coleta', 'status_bolsa_doacao', 'volume_ml_doacao'];
-            $linkedBags = DB::table('bolsa_sangue')->whereNotNull('protocolo_agendamento');
-
-            $missingDonations = (clone $linkedBags)->whereNotIn('protocolo_agendamento', DB::table('doacao')->select('protocolo_agendamento'));
-            DB::table('doacao')->insertUsing($columns, $missingDonations->select($columns));
-            $linkedBags->delete();
-        });
-
-        Schema::table('bolsa_sangue', function (Blueprint $table): void {
-            $table->dropForeign(['protocolo_agendamento']);
-            $table->dropUnique(['protocolo_agendamento']);
-            $table->dropColumn(['protocolo_agendamento', 'data_hora_coleta', 'status_bolsa_doacao', 'volume_ml_doacao']);
-            $table->date('data_venc_bolsa')->nullable(false)->change();
-        });
-    }
+    public function down(): void {}
 };

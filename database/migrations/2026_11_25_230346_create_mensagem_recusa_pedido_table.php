@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('mensagem_recusa_pedido')) {
+            return;
+        }
+
         Schema::create('mensagem_recusa_pedido', function (Blueprint $table): void {
             $table->foreignId('id_ped')->primary()->constrained('pedido', 'id_ped');
             $table->char('cnpj_hosp', 14);

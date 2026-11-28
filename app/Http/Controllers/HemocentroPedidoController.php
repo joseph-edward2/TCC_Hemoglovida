@@ -52,7 +52,7 @@ class HemocentroPedidoController extends Controller
         $recentes = $pedidos->whereRaw('NOT ('.ResumoPedidos::FILA_CRITICA.')')
             ->cursorPaginate(5, cursorName: 'recentes')->appends($filtros)->through($this->prepararPedido(...));
 
-        return view('hemocentro.Hem_Pedidos', [
+        return view('gestao.hemocentro.Hem_Pedidos', [
             'reservas' => DB::table('pedido_bolsa')->whereIn('id_ped', $criticos->pluck('id_ped')->concat($recentes->pluck('id_ped')))
                 ->orderBy('isbt')->get()->groupBy('id_ped'),
             'totais' => $totais,
@@ -84,7 +84,7 @@ class HemocentroPedidoController extends Controller
         $registro = DB::table('pedido')->where('id_ped', $pedido)->where('cnes_hem', $request->user()->cnes_hem)->firstOrFail();
         abort_unless($registro->status_ped === 'pendente', 409);
 
-        return view('hemocentro.bolsas-pedido', [
+        return view('gestao.hemocentro.bolsas-pedido', [
             'pedido' => $registro,
             'bolsas' => $this->bolsasDisponiveis($registro)->orderByRaw('CASE WHEN data_venc_bolsa IS NULL THEN 1 ELSE 0 END')
                 ->orderBy('data_venc_bolsa')->orderBy('isbt')->get(['isbt', 'quant_bolsa', 'data_venc_bolsa']),
@@ -136,10 +136,10 @@ class HemocentroPedidoController extends Controller
             try {
                 $this->separar($request, $registro);
             } catch (ValidationException $erro) {
-                return back(fallback: route('hemocentro.pedidos'))->withErrors($erro->errors());
+                return back(fallback: route('gestao.hemocentro.pedidos'))->withErrors($erro->errors());
             }
 
-            return back(fallback: route('hemocentro.pedidos'))->with('status', "Pedido #{$pedido} em separação.");
+            return back(fallback: route('gestao.hemocentro.pedidos'))->with('status', "Pedido #{$pedido} em separação.");
         }
         if ($destino === 'recusado') {
             $atualizados = DB::transaction(function () use ($registro, $request, $pedido): int {
@@ -162,7 +162,7 @@ class HemocentroPedidoController extends Controller
             $atualizados = (clone $registro)->where('status_ped', 'em_separacao')
                 ->update(['status_ped' => 'enviado', 'data_hora_envio_ped' => now('UTC')]);
         }
-        $retorno = back(fallback: route('hemocentro.pedidos'));
+        $retorno = back(fallback: route('gestao.hemocentro.pedidos'));
         if ($atualizados === 0) {
             $atual = $registro->value('status_ped');
             abort_if($atual === null, 404);
@@ -182,7 +182,7 @@ class HemocentroPedidoController extends Controller
             : CarbonImmutable::parse($pedido->data_hora_envio_ped, 'UTC')->setTimezone(ResumoPedidos::FUSO)->format('d/m/Y H:i');
         $pedido->situacao = ResumoPedidos::STATUS[$pedido->status_ped] ?? Str::ucfirst(str_replace('_', ' ', $pedido->status_ped));
         $pedido->urgencia = self::URGENCIAS[$pedido->urgencia_ped] ?? $pedido->urgencia_ped ?? 'Não informada';
-        $pedido->requisicao = DocumentoRequisicao::url($pedido->url_requisicao_transfusao_ped, $pedido->id_ped, 'hemocentro.pedidos.requisicao');
+        $pedido->requisicao = DocumentoRequisicao::url($pedido->url_requisicao_transfusao_ped, $pedido->id_ped, 'gestao.hemocentro.pedidos.requisicao');
 
         return $pedido;
     }

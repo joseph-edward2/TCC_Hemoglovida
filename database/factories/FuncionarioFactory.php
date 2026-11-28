@@ -2,8 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Enums\CargoFuncionario;
 use App\Models\Funcionario;
-use App\Models\Hemocentro;
+use App\Models\Gestao\Hemocentro;
+use App\Models\Hospital;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -11,6 +13,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class FuncionarioFactory extends Factory
 {
+    protected $model = Funcionario::class;
+
     /**
      * Define the model's default state.
      *
@@ -22,7 +26,23 @@ class FuncionarioFactory extends Factory
             'cnes_hem' => Hemocentro::factory(),
             'nome_fun' => fake()->name(),
             'senha_fun' => 'test-password',
-            'tipo_fun' => 'administrativo_hemocentro',
+            'tipo_fun' => CargoFuncionario::Administrativo->value,
         ];
+    }
+
+    public function paraHospital(Hospital $hospital): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'cnes_hem' => null,
+            'cnpj_hosp' => $hospital->cnpj_hosp,
+        ]);
+    }
+
+    public function paraHemocentro(Hemocentro $hemocentro): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'cnes_hem' => $hemocentro->cnes_hem,
+            'cnpj_hosp' => null,
+        ]);
     }
 }

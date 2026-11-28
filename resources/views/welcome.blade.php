@@ -5,16 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hemoglovida — Seu sangue salva vidas</title>
 
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ asset('assets/vendor/leaflet/leaflet.css') }}" />
+  <link rel="stylesheet" href="{{ asset('assets/vendor/css/inter.css') }}" />
+  <link rel="stylesheet" href="{{ asset('assets/vendor/css/phosphor.css') }}" />
 
-  <script src="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2"></script>
-
-  <link rel="stylesheet" href="{{ asset('css/usuario/variables.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/base.css') }} " />
-  <link rel="stylesheet" href="{{ asset('css/usuario/components.css') }} " />
-  <link rel="stylesheet" href="{{ asset('assets/css/usuario/home.css') }}" />
+  <link rel="stylesheet" href="../../css/usuario/variables.css" />
+  <link rel="stylesheet" href="../../css/usuario/base.css" />
+  <link rel="stylesheet" href="../../css/usuario/components.css" />
+  <link rel="stylesheet" href="../../css/usuario/home.css" />
 </head>
 <body>
 
@@ -37,7 +35,7 @@
             dependem deste gesto hoje. Seja o herói de alguém.
           </p>
           <div class="hero__actions">
-            <a href="cadastro.blade.php" class="btn btn-primary">
+            <a href="cadastro.html" class="btn btn-primary">
               <i class="ph-fill ph-heart"></i>
               Quero Doar
             </a>
@@ -279,9 +277,9 @@
 
   <div id="footer-placeholder"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="{{ asset('js/usuario/components.js') }}"></script>
-  <script src="{{ asset('js/usuario/carousel.js') }}"></script>
-  <script src="{{ asset('js/usuario/home.js') }}"></script>
+  <script src="{{ asset('assets/vendor/leaflet/leaflet.js') }}"></script>
+  <script src="../../js/usuario/components.js"></script>
+  <script src="../../js/usuario/carousel.js"></script>
+  <script src="../../js/usuario/home.js"></script>
 </body>
 </html>

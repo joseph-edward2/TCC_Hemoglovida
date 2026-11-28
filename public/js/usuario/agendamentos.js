@@ -1,13 +1,18 @@
 const monthNames = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
   const dows = ["Dom","Seg","Ter","Qua","Qui","Sex","Sab"];
 
-  let viewYear = 2026, viewMonth = 2;
-  let selectedDay = 1;
-  let selectedTime = "09:30";
+  const primeiraDataDisponivel = new Date();
+  primeiraDataDisponivel.setDate(primeiraDataDisponivel.getDate() + 1);
 
+  let viewYear = primeiraDataDisponivel.getFullYear();
+  let viewMonth = primeiraDataDisponivel.getMonth();
+  let selectedDay = primeiraDataDisponivel.getDate();
+  let selectedTime = "09:30";
+  let eventoDisponivel = null;
+
+  // Days considered unavailable within the month (weekdays highlighted differently in mock: e.g. Sun & day 24 unavailable)
   function isUnavailable(day, weekday){
-    if(weekday === 0) return true;
-    if(day === 24) return true;
+    if(weekday === 0) return true; // Sundays unavailable
     return false;
   }
 
@@ -31,6 +36,7 @@ const monthNames = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho
     const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
     const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
 
+    // leading muted days
     for(let i=startWeekday-1; i>=0; i--){
       const el = document.createElement('div');
       el.className = 'day-cell muted';
@@ -58,6 +64,7 @@ const monthNames = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho
       grid.appendChild(el);
     }
 
+    // trailing to complete grid to full weeks
     const totalCells = startWeekday + daysInMonth;
     const remainder = totalCells % 7;
     if(remainder !== 0){
@@ -115,6 +122,7 @@ const monthNames = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho
     buildCalendar();
   });
 
+  // Confirm -> mostra a confirmação para qualquer dia disponível selecionado.
   const overlay = document.getElementById('overlay');
   const modalIcon = document.getElementById('modalIcon');
   const modalTitle = document.getElementById('modalTitle');
@@ -128,10 +136,10 @@ const monthNames = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho
       text: 'Agendamento realizado, se cuide até a data da doação!'
     },
     error: {
-      icon: '<i class="ph ph-calendar-x"></i>',
+      icon: '<i class="ph ph-warning-circle"></i>',
       iconClass: '',
-      title: 'Aguarde um pouco mais',
-      text: 'Notamos que sua última doação foi recente. Para sua segurança, o intervalo mínimo entre doações é de 60 dias para homens e 90 dias para mulheres.'
+      title: 'Não foi possível concluir',
+      text: 'Tente novamente em alguns instantes.'
     }
   };
 
@@ -144,11 +152,53 @@ const monthNames = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho
     overlay.classList.add('show');
   }
 
-  document.getElementById('confirmBtn').addEventListener('click', ()=>{
-    const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
-    const midpoint = Math.ceil(daysInMonth / 2);
-    const resultType = selectedDay <= midpoint ? 'success' : 'error';
-    showModal(resultType);
+  function dataHoraSelecionada(){
+    const mes = String(viewMonth + 1).padStart(2, '0');
+    const dia = String(selectedDay).padStart(2, '0');
+
+    return `${viewYear}-${mes}-${dia} ${selectedTime}:00`;
+  }
+
+  function mostrarErro(mensagem){
+    MODAL_CONTENT.error.text = mensagem;
+    showModal('error');
+  }
+
+  async function carregarDisponibilidade(){
+    try {
+      const resposta = await globalThis.ApiDoador.request('agendamentos/disponibilidade');
+      eventoDisponivel = resposta.data;
+      document.querySelector('.location-info h3').textContent = eventoDisponivel.hemocentro;
+    } catch (erro) {
+      mostrarErro(erro?.message || 'Não há agenda disponível no momento.');
+    }
+  }
+
+  document.getElementById('confirmBtn').addEventListener('click', async (event)=>{
+    const botao = event.currentTarget;
+
+    if (!eventoDisponivel) {
+      mostrarErro('Não há agenda disponível no momento.');
+      return;
+    }
+
+    botao.disabled = true;
+
+    try {
+      await globalThis.ApiDoador.request('agendamentos', {
+        metodo: 'POST',
+        dados: {
+          id_evento: eventoDisponivel.id_evento,
+          cnes_hem: eventoDisponivel.cnes_hem,
+          data_hora_agendamento: dataHoraSelecionada(),
+        },
+      });
+      showModal('success');
+    } catch (erro) {
+      mostrarErro(erro?.message || 'Não foi possível salvar o agendamento.');
+    } finally {
+      botao.disabled = false;
+    }
   });
 
   function closeModal(){ overlay.classList.remove('show'); }
@@ -158,10 +208,13 @@ const monthNames = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho
 
   buildCalendar();
   buildSlots();
+  carregarDisponibilidade();
 
+  // Botão "Trocar" leva para a tela de busca de hemocentro (local.html),
+  // que permite escolher outro local antes de voltar pra agendar.
   const trocarBtn = document.querySelector(".trocar-btn");
   if (trocarBtn) {
     trocarBtn.addEventListener("click", () => {
-      window.location.href = "local.blade.php";
+      window.location.href = "local.html";
     });
   }

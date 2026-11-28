@@ -21,6 +21,9 @@ class SalvarEventoRequest extends FormRequest
      */
     public function rules(): array
     {
+        $ehAlerta = $this->route('categoria') === 'alerta';
+        $cidades = array_keys(config('hemoglovida.cidades', []));
+
         return [
             'imagem' => $this->route('categoria') === 'campanha'
                 ? ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048']
@@ -35,6 +38,12 @@ class SalvarEventoRequest extends FormRequest
             'urgencia' => ['required', 'string', Rule::in(self::URGENCIAS)],
             'publico' => ['required', 'string', Rule::in(self::publicos($this->route('categoria')))],
             'status' => ['required', 'string', 'in:publicado,rascunho,pausado'],
+            'cidade' => $ehAlerta
+                ? ['required', 'string', Rule::in($cidades)]
+                : ['nullable', 'string', Rule::in($cidades)],
+            'raio_km' => $ehAlerta
+                ? ['required', 'integer', 'min:1', 'max:500']
+                : ['nullable', 'integer', 'min:1', 'max:500'],
         ];
     }
 
@@ -61,10 +70,15 @@ class SalvarEventoRequest extends FormRequest
             'tipos.*.distinct' => 'Selecione cada tipo sanguíneo apenas uma vez.',
             'urgencia.in' => 'Selecione um nível de urgência válido.',
             'publico.in' => 'Selecione um público-alvo válido.',
+            'cidade.required' => 'Informe a cidade do alerta.',
+            'cidade.in' => 'Selecione uma cidade válida.',
+            'raio_km.required' => 'Informe o raio de alcance do alerta.',
+            'raio_km.min' => 'O raio deve estar entre 1 e 500 km.',
+            'raio_km.max' => 'O raio deve estar entre 1 e 500 km.',
         ];
     }
 
-    /** @return array{titulo_evento: string, local_evento: string, desc_evento: ?string, data_hora_evento: CarbonImmutable, expiracao_evento: ?string, tipos_sanguineos: string, urgencia: string, publico_alvo: string, status_evento: string} */
+    /** @return array{titulo_evento: string, local_evento: string, desc_evento: ?string, data_hora_evento: CarbonImmutable, expiracao_evento: ?string, tipos_sanguineos: string, urgencia: string, publico_alvo: string, status_evento: string, cidade: ?string, uf: ?string, raio_km: ?int} */
     public function dadosEvento(?string $inicioAnterior = null): array
     {
         $inicio = CarbonImmutable::parse($this->validated('inicio'), self::TIMEZONE);
@@ -82,6 +96,20 @@ class SalvarEventoRequest extends FormRequest
             'urgencia' => $this->validated('urgencia'),
             'publico_alvo' => $this->validated('publico'),
             'status_evento' => $this->validated('status'),
+            'cidade' => $this->validated('cidade'),
+            'uf' => $this->ufParaCidade($this->validated('cidade')),
+            'raio_km' => $this->validated('raio_km'),
         ];
+    }
+
+    private function ufParaCidade(?string $cidade): ?string
+    {
+        if ($cidade === null) {
+            return null;
+        }
+
+        $uf = config("hemoglovida.cidades.$cidade.uf");
+
+        return is_string($uf) ? $uf : null;
     }
 }
