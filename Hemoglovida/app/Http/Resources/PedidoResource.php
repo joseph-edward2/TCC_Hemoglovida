@@ -37,7 +37,7 @@ class PedidoResource extends JsonResource
             'tem_requisicao' => $temRequisicao,
             'url_requisicao' => $this->when(
                 $temRequisicao,
-                fn (): string => route('hospital.pedidos.requisicao', $this->id_ped),
+                fn (): string => route('gestao.hospital.pedidos.requisicao', $this->id_ped),
             ),
             'bolsas_recebidas' => (int) ($this->bolsas_recebidas ?? 0),
             'bolsas_em_transito' => $bolsasEmTransito,

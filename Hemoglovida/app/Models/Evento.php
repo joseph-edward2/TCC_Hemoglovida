@@ -13,34 +13,28 @@ class Evento extends Model
     /** @use HasFactory<EventoFactory> */
     use HasFactory;
 
-    protected $table = 'evento';
-
-    protected $primaryKey = 'id_evento';
-
-    public $timestamps = false;
-
     protected $fillable = [
-        'cnes_hem',
-        'tipo_evento',
-        'data_hora_evento',
-        'local_evento',
-        'desc_evento',
+        'hemocentro_id',
+        'tipo',
+        'data_hora',
+        'local',
+        'descricao',
     ];
 
     protected function casts(): array
     {
         return [
-            'data_hora_evento' => 'datetime',
+            'data_hora' => 'datetime',
         ];
     }
 
     public function hemocentro(): BelongsTo
     {
-        return $this->belongsTo(Hemocentro::class, 'cnes_hem', 'cnes_hem');
+        return $this->belongsTo(Hemocentro::class);
     }
 
     public function agendamentos(): HasMany
     {
-        return $this->hasMany(Agendamento::class, 'id_evento', 'id_evento');
+        return $this->hasMany(Agendamento::class);
     }
 }

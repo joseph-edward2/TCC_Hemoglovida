@@ -37,7 +37,7 @@
   width: 65px;
   height: 65px;
   padding: 8px;
-  object-fit: fill;
+  object-fit: contain;
 }
 
 .hero__name{

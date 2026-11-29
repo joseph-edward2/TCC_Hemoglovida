@@ -261,6 +261,30 @@
   font-size: 18px;
 }
 
+.id-card__qr canvas {
+  display: block;
+  width: 180px;
+  height: 180px;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+
+.id-card__qr #qr-retry {
+  display: block;
+  margin: var(--space-xs) auto 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.id-card__qr #qr-retry[hidden] {
+  display: none;
+}
+
 /* ---------- RESPONSIVO ---------- */
 @media (max-width: 640px) {
   .id-card {
@@ -281,5 +305,22 @@
 
   .id-card-actions {
     flex-direction: column;
+  }
+
+  .id-card__qr canvas {
+    width: 140px;
+    height: 140px;
+  }
+}
+
+@media print {
+  .id-card__qr canvas {
+    width: 140px !important;
+    height: 140px !important;
+  }
+
+  .id-card__qr #qr-retry,
+  .id-card-actions {
+    display: none !important;
   }
 }

@@ -39,3 +39,20 @@ function bindPhoneMask(input) {
     input.value = maskPhone(input.value);
   });
 }
+
+/** Aplica a máscara dd/mm/aaaa enquanto o usuário digita. */
+function maskDate(value) {
+  return value
+    .replace(/\D/g, "")
+    .slice(0, 8)
+    .replace(/(\d{2})(\d)/, "$1/$2")
+    .replace(/(\d{2})(\d)/, "$1/$2");
+}
+
+/** Liga a máscara de data a um <input>. */
+function bindDateMask(input) {
+  if (!input) return;
+  input.addEventListener("input", () => {
+    input.value = maskDate(input.value);
+  });
+}

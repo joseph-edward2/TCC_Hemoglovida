@@ -23,6 +23,8 @@
 .profile-photo {
   position: relative;
   flex-shrink: 0;
+  width: 84px;
+  height: 84px;
 }
 
 .profile-photo img {
@@ -112,6 +114,7 @@
   border: 1.5px solid var(--color-card-bg);
   border-radius: var(--radius-sm);
   padding: 0.75rem 0.9rem;
+  min-height: 44px;
   font-size: 0.95rem;
   color: var(--color-black);
   background: var(--color-bg);
@@ -122,11 +125,6 @@
 
 .field input:disabled {
   color: var(--color-gray-text);
-}
-
-.field input:not(:disabled) {
-  background: var(--color-white);
-  border-color: var(--color-primary);
 }
 
 .field input:focus {
@@ -163,7 +161,13 @@
   border: 1.5px solid var(--color-card-bg);
   border-radius: var(--radius-sm);
   padding: 0.35rem 0.35rem 0.35rem 0.9rem;
+  min-height: 44px;
   background: var(--color-bg);
+}
+
+.input-with-btn:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-drop-light);
 }
 
 .input-with-btn .ic {
@@ -171,12 +175,16 @@
   color: var(--color-gray-text);
 }
 
-.input-with-btn input {
+.field .input-with-btn input,
+.field .input-with-btn input:not(:disabled),
+.field .input-with-btn input:focus {
   flex: 1;
   border: none;
   background: transparent;
+  box-shadow: none;
   outline: none;
   padding: 0.5rem 0;
+  min-height: 42px;
   font-size: 0.95rem;
   color: var(--color-black);
   font-family: var(--font-main);
@@ -286,6 +294,11 @@
   transform: translateX(20px);
 }
 
+.switch input:focus-visible + .slider {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 /* ---------- AÇÕES FINAIS ---------- */
 .bottom-actions {
   display: flex;
@@ -296,12 +309,20 @@
   gap: var(--space-md);
 }
 
+.bottom-actions button {
+  min-height: 46px;
+}
+
 .btn-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: var(--color-primary);
   color: var(--color-white);
   border: none;
   border-radius: var(--radius-pill);
   padding: 0.9rem 1.8rem;
+  min-height: 46px;
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
@@ -317,7 +338,11 @@
   margin-top: var(--space-sm);
 }
 
-.btn-outline-danger {
+.btn-outline-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
   background: var(--color-white);
   border: 1.5px solid var(--color-card-bg);
   color: var(--color-black);
@@ -326,9 +351,10 @@
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
+  transition: 0.15s;
 }
 
-.btn-outline-danger:hover {
+.btn-outline-action:hover {
   border-color: var(--color-primary);
   color: var(--color-primary);
   background: var(--color-drop-light);
@@ -433,3 +459,37 @@
     width: 100%;
   }
 }
+
+.remover-foto {
+  position: absolute;
+  left: 50%;
+  bottom: -0.8rem;
+  transform: translateX(-50%);
+  background-color: var(--color-white);
+  border: 1.5px solid var(--color-card-bg);
+  border-radius: var(--radius-pill);
+  color: var(--color-gray-text);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.remover-foto[hidden] {
+  display: none;
+}
+
+
+.profile-photo__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  color: var(--color-primary);
+  background: var(--color-bg-soft, #f5f5f5);
+  border-radius: 50%;
+}
+.profile-photo img[hidden], .profile-photo [hidden] { display: none !important; }

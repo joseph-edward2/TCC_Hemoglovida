@@ -8,40 +8,29 @@ use Illuminate\Translation\PotentiallyTranslatedString;
 
 class Cpf implements ValidationRule
 {
-    /**
-     * Run the validation rule.
-     *
-     * @param  Closure(string): PotentiallyTranslatedString  $fail
-     */
-    public function validate(string $attribute, mixed $value, Closure $fail): void
+    public static function normalizar(mixed $valor): string
     {
-        if (! self::isValid($value)) {
-            $fail('O :attribute deve ser um CPF válido.');
-        }
+        return preg_replace('/\D+/', '', (string) $valor) ?? '';
     }
 
-    /**
-     * Verifica se o valor é um CPF válido, com ou sem formatação.
-     */
-    public static function isValid(mixed $value): bool
+    public static function valido(mixed $valor): bool
     {
-        $cpf = self::normalizar($value);
+        $cpf = self::normalizar($valor);
 
         if (strlen($cpf) !== 11 || preg_match('/^(\d)\1{10}$/', $cpf) === 1) {
             return false;
         }
 
-        for ($position = 9; $position <= 10; $position++) {
-            $sum = 0;
-
-            for ($index = 0; $index < $position; $index++) {
-                $sum += (int) $cpf[$index] * ($position + 1 - $index);
+        for ($posicao = 9; $posicao <= 10; $posicao++) {
+            $soma = 0;
+            for ($indice = 0; $indice < $posicao; $indice++) {
+                $soma += (int) $cpf[$indice] * ($posicao + 1 - $indice);
             }
-
-            $remainder = $sum % 11;
-            $expected = $remainder < 2 ? 0 : 11 - $remainder;
-
-            if ((int) $cpf[$position] !== $expected) {
+            $digito = ($soma * 10) % 11;
+            if ($digito === 10) {
+                $digito = 0;
+            }
+            if ((int) $cpf[$posicao] !== $digito) {
                 return false;
             }
         }
@@ -49,11 +38,48 @@ class Cpf implements ValidationRule
         return true;
     }
 
-    /**
-     * Remove a formatação e devolve apenas os dígitos do CPF.
-     */
-    public static function normalizar(mixed $value): string
+    public static function isValid(mixed $valor): bool
     {
-        return preg_replace('/[^0-9]/', '', (string) $value) ?? '';
+        return self::valido($valor);
+    }
+
+    public static function gerarValido(): string
+    {
+        do {
+            $base = (string) random_int(0, 999999999);
+            $base = str_pad($base, 9, '0', STR_PAD_LEFT);
+        } while (preg_match('/^(\d)\1{8}$/', $base) === 1);
+
+        for ($posicao = 9; $posicao <= 10; $posicao++) {
+            $soma = 0;
+            for ($indice = 0; $indice < $posicao; $indice++) {
+                $soma += (int) $base[$indice] * ($posicao + 1 - $indice);
+            }
+            $digito = ($soma * 10) % 11;
+            $base .= (string) ($digito === 10 ? 0 : $digito);
+        }
+
+        return $base;
+    }
+
+    public static function mascarar(?string $cpf): string
+    {
+        $digitos = self::normalizar($cpf);
+
+        if (strlen($digitos) !== 11) {
+            return '***.***.***-**';
+        }
+
+        return '***.***.***-'.substr($digitos, -2);
+    }
+
+    /**
+     * @param  Closure(string): PotentiallyTranslatedString  $fail
+     */
+    public function validate(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (! self::valido($value)) {
+            $fail('O CPF informado não é válido.');
+        }
     }
 }

@@ -19,11 +19,11 @@ class EventoFactory extends Factory
     public function definition(): array
     {
         return [
-            'cnes_hem' => Hemocentro::factory(),
-            'tipo_evento' => 'Coleta de sangue',
-            'data_hora_evento' => fake()->dateTimeBetween('+1 day', '+1 month'),
-            'local_evento' => fake()->address(),
-            'desc_evento' => fake()->sentence(),
+            'hemocentro_id' => Hemocentro::factory(),
+            'tipo' => 'Coleta de sangue',
+            'data_hora' => fake()->dateTimeBetween('+1 day', '+1 month'),
+            'local' => fake()->address(),
+            'descricao' => fake()->sentence(),
         ];
     }
 }

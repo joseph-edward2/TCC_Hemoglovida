@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CargoFuncionario;
+use App\Models\Gestao\Hemocentro;
 use Database\Factories\FuncionarioFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;

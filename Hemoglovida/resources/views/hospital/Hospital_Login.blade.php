@@ -6,7 +6,7 @@
   <title>Hemoglovida | Hospital</title>
   <link rel="stylesheet" href="{{ asset('css/hospital/base.css') }}">
   <link rel="stylesheet" href="{{ asset('css/hospital/login.css') }}">
-  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+  <link rel="stylesheet" href="{{ asset('assets/vendor/css/phosphor.css') }}" />
 </head>
 <body>
 
@@ -15,7 +15,7 @@
     <!--Título e logo-->
     <div class="header-left">
       <div class="logo">
-         <img src="https://i.ibb.co/SwCGm0fj/Hemoglovida-Logo.png" alt="Logo Hemoglovida" class="logo-icon">
+         <img src="{{ asset('assets/logo.png') }}" alt="Logo Hemoglovida" class="logo-icon">
         Hemoglovida
       </div>
     </div>
@@ -37,8 +37,7 @@
 
     <!-- Cartão de login -->
     <section class="card">
-      <form id="loginForm" method="POST" action="{{ route('hospital.login.store') }}" novalidate>
-        @csrf
+      <form id="loginForm" method="POST" novalidate>
         <div class="field">
           <label class="field__label" for="login">Login</label>
           <input
@@ -46,7 +45,7 @@
             type="text"
             id="login"
             name="login"
-            placeholder="CNPJ ou CPF"
+            placeholder="00.000.000/0001-00"
             autocomplete="username"
             maxlength="18"
             inputmode="numeric">
@@ -59,7 +58,7 @@
               class="field__input field__input--password"
               type="password"
               id="senha"
-              name="password"
+              name="senha"
               placeholder="••••••••"
               autocomplete="current-password">
             <button type="button" class="field__toggle" id="toggleSenha" aria-label="Mostrar senha">
@@ -70,7 +69,8 @@
         <button type="submit" class="btn">Entrar</button> 
       </form>
 
-      <p class="msg{{ $errors->any() ? ' msg--error' : '' }}" id="msg" role="alert" @if (! $errors->any()) hidden @endif>{{ $errors->first() }}</p>
+      <p class="msg" id="msg" hidden>
+      </p>
      
     </section>
 

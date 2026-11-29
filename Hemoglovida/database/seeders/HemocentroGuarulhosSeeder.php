@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Hemocentro;
+use App\Models\Gestao\Hemocentro;
 use Illuminate\Database\Seeder;
 
 class HemocentroGuarulhosSeeder extends Seeder

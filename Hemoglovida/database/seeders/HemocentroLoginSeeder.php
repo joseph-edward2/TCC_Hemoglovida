@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\CargoFuncionario;
 use App\Models\Funcionario;
-use App\Models\Hemocentro;
+use App\Models\Gestao\Hemocentro;
 use Illuminate\Database\Seeder;
 
 class HemocentroLoginSeeder extends Seeder

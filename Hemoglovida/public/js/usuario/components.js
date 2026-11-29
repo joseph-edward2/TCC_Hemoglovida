@@ -57,7 +57,7 @@ function getNavbarHTML(variant = "public", activeLink = "") {
       ? `
         <a href="/usuario/conta.html" class="user" aria-label="Minha Conta">
           <span >Bem vindo, Jesse</span>
-          <img class="avatar" src="https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=200&auto=format&fit=crop" alt="Foto de perfil" />
+          <img class="avatar" src="/assets/avatar.jpg" alt="Foto de perfil" />
         </a>
       `
       : "";
@@ -66,7 +66,7 @@ function getNavbarHTML(variant = "public", activeLink = "") {
     <header>
       <div class="header-left">
         <a href="${brandHref}" class="logo">
-          <img src="https://i.ibb.co/SwCGm0fj/Hemoglovida-Logo.png" alt="Logo Hemoglovida" class="logo-icon">
+          <img src="/assets/logo.png" alt="Logo Hemoglovida" class="logo-icon">
           Hemoglovida
         </a>
         ${navLinks}

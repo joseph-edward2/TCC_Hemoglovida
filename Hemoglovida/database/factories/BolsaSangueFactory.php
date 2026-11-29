@@ -5,7 +5,7 @@ namespace Database\Factories;
 use App\Enums\StatusBolsa;
 use App\Enums\TipoSanguineo;
 use App\Models\BolsaSangue;
-use App\Models\Hemocentro;
+use App\Models\Gestao\Hemocentro;
 use App\Models\Hospital;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class BolsaSangueFactory extends Factory
 {
+    protected $model = BolsaSangue::class;
+
     /**
      * Define the model's default state.
      *

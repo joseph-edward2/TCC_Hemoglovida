@@ -6,7 +6,7 @@
 <title>Hemoglovida | Pedidos de Hospitais</title>
 
 <!--Importação da biblioteca de ícones "phosphor"-->
-<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/phosphor.css') }}" />
 <link rel="stylesheet" href="{{ asset('css/hemocentro/pedidos.css') }}">
 <link rel="stylesheet" href="{{ asset('css/hemocentro/style.css') }}">
 </head>
@@ -16,30 +16,27 @@
   <!--Título e logo-->
   <div class="header-left">
     <div class="logo">
-      <img src="../../logo.png" alt="Logo Hemoglovida" class="logo-icon">
+      <img src="{{ asset('assets/logo.png') }}" alt="Logo Hemoglovida" class="logo-icon">
       Hemoglovida
     </div>
 
     <!--Links da navbar-->
     <nav>
-      <a href="Hem_Tela_Inicial.blade.php">Visão Geral</a>
-      <a href="Hem_Atendimento.blade.php">Atendimento</a>
-      <a href="Hem_Estoque.blade.php">Estoque</a>
-      <a href="Hem_Agendamento.blade.php">Agendamentos</a>
-      <a href="Hem_Pedidos.blade.php" class="active">Pedidos</a>
-      <a href="Hem_Alertas.blade.php">Alertas</a>
-    @can('gerenciar-funcionarios', 'hemocentro')
-      <a href="{{ route('hemocentro.funcionarios') }}">Funcionários</a>
-    @endcan
+      <a href="Hem_Tela_Inicial.html">Visão Geral</a>
+      <a href="Hem_Atendimento.html">Atendimento</a>
+      <a href="Hem_Estoque.html">Estoque</a>
+      <a href="Hem_Agendamento.html">Agendamentos</a>
+      <a href="Hem_Pedidos.html" class="active">Pedidos</a>
+      <a href="Hem_Alertas.html">Alertas</a>
     </nav>
   </div>
 
   <!--Ícone de usuário-->
     <div class="user">
-     <span>Bem-vindo, {{ $nomeExibido() }}</span>
-      <a href="Hem_Usuario.blade.php">
+     <span>Bem-vindo, Dr. Walter White</span>
+      <a href="Hem_Usuario.html">
       <div class="avatar">
-        <img src="{{ $fotoPerfil() }}" alt="Foto do usuário">
+        <img src="{{ asset('assets/WalterWhite.png') }}" alt="Foto do usuário">
       </div>
       </a>
     </div>

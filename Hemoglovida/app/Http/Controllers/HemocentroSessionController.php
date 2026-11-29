@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Funcionario;
 use App\Rules\Cpf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,12 @@ class HemocentroSessionController extends Controller
             throw ValidationException::withMessages(['login' => 'Informe um CNES de 7 dígitos ou um CPF válido.']);
         }
 
+        if (! $isCnes && Funcionario::where('cpf_fun', $document)->whereNull('cnes_hem')->exists()) {
+            throw ValidationException::withMessages([
+                'login' => 'Este CPF pertence a um funcionário de hospital. Entre pelo login do hospital.',
+            ]);
+        }
+
         $guard = Auth::guard($isCnes ? 'hemocentro' : 'funcionario');
         $column = $isCnes ? 'cnes_hem' : 'cpf_fun';
 
@@ -40,7 +47,7 @@ class HemocentroSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('hemocentro.inicio'));
+        return redirect()->intended(route('gestao.hemocentro.inicio'));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -50,6 +57,6 @@ class HemocentroSessionController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('hemocentro.login');
+        return redirect()->route('gestao.hemocentro.login');
     }
 }

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="{{ asset('css/hospital/base.css') }}">
   <!-- CSS específico desta tela (estilos do card, campos, etc.) -->
   <link rel="stylesheet" href="{{ asset('css/hospital/cadastro-funcionario.css') }}">
-  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+  <link rel="stylesheet" href="{{ asset('assets/vendor/css/phosphor.css') }}" />
 </head>
 <body>
 
@@ -102,19 +102,17 @@
           <small class="field__hint">Número que vincula o funcionário ao CNES do estabelecimento</small>
         </div>
 
-        <!-- CAMPO 4: Tipo de Funcionário -->
-        <!-- Select com as 3 opções válidas do banco de dados.
-             A primeira opção é um placeholder desabilitado que
-             força o usuário a escolher antes de enviar. -->
+        <!-- CAMPO 4: Cargo -->
+        <!-- O vínculo ao hospital ou hemocentro vem do código de registro;
+             por isso, os cargos não são duplicados por estabelecimento. -->
         <div class="field">
-          <label class="field__label" for="tipo_funcionario">Tipo de Funcionário</label>
+          <label class="field__label" for="tipo_funcionario">Cargo</label>
           <select class="field__select" id="tipo_funcionario" name="tipo_funcionario" required>
-            <option value="" disabled selected>Selecione o tipo…</option>
-            <option value="Responsavel Hospital">Responsável Hospital</option>
-            <option value="Responsavel Hemocentro">Responsável Hemocentro</option>
-            <option value="Administrativo Hemocentro">Administrativo Hemocentro</option>
-            <option value="Administrativo Hospital">Administrativo Hospital</option>
+            <option value="" disabled selected>Selecione o cargo…</option>
+            <option value="Responsavel">Responsável</option>
+            <option value="Administrativo">Administrativo</option>
           </select>
+          <small class="field__hint">O código de registro define o estabelecimento ao qual o funcionário pertence.</small>
         </div>
 
         <!-- CAMPO 5: Login do Funcionário (OCULTO)

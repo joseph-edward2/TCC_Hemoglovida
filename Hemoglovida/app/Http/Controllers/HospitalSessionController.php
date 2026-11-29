@@ -55,7 +55,7 @@ class HospitalSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('hospital.estoque'));
+        return redirect()->intended(route('gestao.hospital.estoque'));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -65,7 +65,7 @@ class HospitalSessionController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('hospital.login');
+        return redirect()->route('gestao.hospital.login');
     }
 
     private function validCnpj(string $cnpj): bool

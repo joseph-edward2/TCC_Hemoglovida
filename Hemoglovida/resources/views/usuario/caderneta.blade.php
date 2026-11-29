@@ -3,18 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>Hemoglovida — Caderneta de Doação</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="@assetv('assets/vendor/css/inter.css')" />
+  <link rel="stylesheet" href="@assetv('assets/vendor/css/phosphor.css')" />
 
-  <!-- Ícones: biblioteca Phosphor (única fonte de ícones usada no projeto) -->
-  <script src="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2"></script>
-
-  <link rel="stylesheet" href="{{ asset('css/usuario/variables.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/base.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/components.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/caderneta.css') }}" />
+  <link rel="stylesheet" href="@assetv('css/usuario/variables.css')" />
+  <link rel="stylesheet" href="@assetv('css/usuario/base.css')" />
+  <link rel="stylesheet" href="@assetv('css/usuario/components.css')" />
+  <link rel="stylesheet" href="@assetv('css/usuario/caderneta.css')" />
 </head>
 <body>
 
@@ -23,6 +21,7 @@
 
   <main class="page-main caderneta-main">
     <div class="container">
+      <p class="form-error" id="erro-form" role="alert" hidden></p>
 
       <!-- ===================== CABEÇALHO ===================== -->
       <div class="caderneta-header">
@@ -53,7 +52,7 @@
             <div class="id-card__blood">
               <div class="id-card__blood-row">
                 <i class="ph-fill ph-drop"></i>
-                <span class="id-card__blood-type">O-</span>
+                <span class="id-card__blood-type" id="id-tipo">—</span>
               </div>
               <p class="id-card__blood-label">Tipo sanguíneo</p>
             </div>
@@ -63,19 +62,20 @@
           <div class="id-card__middle">
             <img
               class="id-card__avatar"
-              src="https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=300&auto=format&fit=crop"
-              alt="Foto de Jesse Pinkman"
+              id="id-avatar"
+              src=""
+              alt="Foto do doador"
             />
             <div>
-              <p class="id-card__name">Jesse Pinkman</p>
+              <p class="id-card__name" id="id-nome">—</p>
               <div class="id-card__info-row">
                 <div>
                   <p class="id-card__info-label">Gênero</p>
-                  <p class="id-card__info-value">Masculino</p>
+                  <p class="id-card__info-value" id="id-genero">—</p>
                 </div>
                 <div>
                   <p class="id-card__info-label">Nascimento</p>
-                  <p class="id-card__info-value">24/09/1984</p>
+                  <p class="id-card__info-value" id="id-nascimento">—</p>
                 </div>
               </div>
             </div>
@@ -85,41 +85,52 @@
           <div class="id-card__bottom">
             <div class="id-card__stats">
               <div class="id-card__stat">
-                <p class="id-card__stat-value">12</p>
+                <p class="id-card__stat-value" id="id-doacoes">—</p>
                 <p class="id-card__stat-label">Doações</p>
               </div>
               <span class="id-card__stats-divider"></span>
               <div class="id-card__stat">
-                <p class="id-card__stat-value">45</p>
+                <p class="id-card__stat-value" id="id-dias">—</p>
                 <p class="id-card__stat-label">Dias desde a última</p>
               </div>
             </div>
 
             <div class="id-card__qr">
-              <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=HEMOGLOVIDA-DOADOR-JESSE-PINKMAN" alt="QR Code da carteirinha de doador" />
+              <canvas id="qr-canvas" role="img" aria-label="QR Code da carteirinha de doador"></canvas>
+              <p class="id-card__qr-hint" id="id-qr">Gerando QR Code…</p>
+              <button type="button" class="btn btn-link" id="qr-retry" hidden>Tentar novamente</button>
             </div>
           </div>
         </div>
 
         <!-- Botões de ação -->
         <div class="id-card-actions">
-          <button type="button" class="btn btn-primary" data-action="Baixar carteirinha em PDF">
+          <button type="button" class="btn btn-primary" id="btn-pdf">
             <i class="ph ph-download-simple"></i>
             Baixar em PDF
           </button>
-          <button type="button" class="btn btn-light" data-action="Compartilhar carteirinha">
+          <button type="button" class="btn btn-light" id="btn-share">
             <i class="ph ph-share-network"></i>
             Compartilhar
           </button>
         </div>
       </div>
 
+      <section class="caderneta-history">
+        <h2 class="section-title">Histórico de doações</h2>
+        <ul class="caderneta-history__list" id="caderneta-lista"></ul>
+      </section>
+
     </div>
   </main>
 
   <div id="footer-placeholder"></div>
 
-  <script src="{{ asset('js/usuario/components.js') }}"></script>
-  <script src="{{ asset('js/usuario/caderneta.js') }}"></script>
+  <script src="@assetv('js/usuario/components.js')"></script>
+  <script src="@assetv('js/usuario/layout-doador.js')"></script>
+  <script src="@assetv('js/usuario/ui.js')"></script>
+  <script src="@assetv('js/usuario/vendor/qrcode.min.js')"></script>
+  <script src="@assetv('js/usuario/api.js')"></script>
+  <script src="@assetv('js/usuario/caderneta.js')"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->integer('quant_bolsa')->default(0);
             $table->string('tipo_bolsa', 50);
             $table->string('disponibilidade_bolsa', 30);
-            $table->date('data_venc_bolsa');
+            $table->date('data_venc_bolsa')->nullable();
 
             $table->foreign('cnes_hem', 'fk_bolsa_hemocentro')
                 ->references('cnes_hem')->on('hemocentro');

@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Enums\StatusBolsa;
 use App\Enums\TipoSanguineo;
 use App\Models\BolsaSangue;
-use App\Models\Hemocentro;
+use App\Models\Gestao\Hemocentro;
 use App\Models\Hospital;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;

@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class HospitalFactory extends Factory
 {
+    protected $model = Hospital::class;
+
     /**
      * Define the model's default state.
      *

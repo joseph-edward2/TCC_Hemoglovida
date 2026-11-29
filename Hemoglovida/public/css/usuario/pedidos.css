@@ -13,11 +13,17 @@
   margin-bottom: var(--space-xl);
 }
 
+.pedidos-header__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
 .pedidos-header__filter {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
-  min-width: 260px;
+  min-width: 200px;
 }
 
 .pedidos-header__filter label {
@@ -27,30 +33,16 @@
 }
 
 .location-select {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
+  appearance: none;
+  width: 100%;
   background-color: var(--color-white);
+  border: 1px solid var(--color-gray-border, #dfe5ec);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  padding: 0.7rem 1.2rem;
-}
-
-.location-select i {
-  font-size: 18px;
-  flex-shrink: 0;
-  opacity: 0.6;
   color: var(--color-gray-text);
-}
-
-.location-select span {
-  flex: 1;
+  cursor: pointer;
   font-size: 0.95rem;
-}
-
-.location-select i.chevron {
-  font-size: 12px;
-  opacity: 0.5;
+  padding: 0.7rem 2.2rem 0.7rem 1rem;
 }
 
 /* ---------- BARRA DE ESTATÍSTICAS ---------- */
@@ -302,4 +294,17 @@
   .pedido-card__top {
     flex-direction: column;
   }
+}
+
+.pedidos-vazio {
+  background-color: var(--color-white);
+  border: 1.5px dashed var(--color-card-bg);
+  border-radius: var(--radius-md);
+  color: var(--color-gray-text);
+  padding: var(--space-xl);
+  text-align: center;
+}
+
+.pedidos-vazio[hidden] {
+  display: none;
 }

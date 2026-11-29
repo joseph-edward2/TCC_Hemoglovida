@@ -18,6 +18,6 @@ class GaranteAcessoCadastroFuncionario
             return $next($request);
         }
 
-        return redirect()->route($instituicao.'.login');
+        return redirect()->route('gestao.'.$instituicao.'.login');
     }
 }

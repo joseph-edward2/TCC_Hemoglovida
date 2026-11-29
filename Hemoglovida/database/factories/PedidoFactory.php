@@ -5,7 +5,7 @@ namespace Database\Factories;
 use App\Enums\TipoSanguineo;
 use App\Enums\UrgenciaPedido;
 use App\Models\Funcionario;
-use App\Models\Hemocentro;
+use App\Models\Gestao\Hemocentro;
 use App\Models\Hospital;
 use App\Models\Pedido;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class PedidoFactory extends Factory
 {
+    protected $model = Pedido::class;
+
     /**
      * Define the model's default state.
      *

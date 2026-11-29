@@ -19,11 +19,6 @@ return new class extends Migration
             $table->date('data_validade_estoque');
             $table->char('cnes_hemocentro', 7);
 
-            $table->foreign('cnes_hemocentro')
-                ->references('cnes_hemocentro')->on('hemocentro')
-                ->onDelete('cascade')
-                ->onUpdate('cascade');
-
             $table->timestamps();
         });
     }

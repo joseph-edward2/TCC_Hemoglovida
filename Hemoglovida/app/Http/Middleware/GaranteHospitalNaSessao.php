@@ -14,7 +14,9 @@ class GaranteHospitalNaSessao
      */
     public function handle(Request $request, Closure $next): Response
     {
-        abort_if(Hospital::daSessao() === null, 403, 'Acesso restrito a usuários do hospital.');
+        if (Hospital::daSessao() === null) {
+            return response()->view('errors.403', [], 403);
+        }
 
         return $next($request);
     }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StatusBolsa;
 use App\Enums\TipoSanguineo;
+use App\Models\Gestao\Hemocentro;
 use Database\Factories\BolsaSangueFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

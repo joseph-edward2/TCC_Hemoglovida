@@ -9,6 +9,9 @@ enum StatusBolsa: string
     case Reservada = 'reservada';
     case Utilizada = 'utilizada';
     case Descartada = 'descartada';
+    case EmAnalise = 'em_analise';
+    case Recusada = 'recusada';
+    case Reservado = 'reservado';
 
     public function label(): string
     {
@@ -18,17 +21,20 @@ enum StatusBolsa: string
             self::Reservada => 'Reservada',
             self::Utilizada => 'Utilizada',
             self::Descartada => 'Descartada',
+            self::EmAnalise => 'Em análise',
+            self::Recusada => 'Recusada',
+            self::Reservado => 'Reservada',
         };
     }
 
     public function ehFinal(): bool
     {
-        return in_array($this, [self::Utilizada, self::Descartada], true);
+        return in_array($this, [self::Utilizada, self::Descartada, self::Recusada], true);
     }
 
     public function requerPaciente(): bool
     {
-        return in_array($this, [self::Reservada, self::Utilizada], true);
+        return in_array($this, [self::Reservada, self::Reservado, self::Utilizada], true);
     }
 
     /**
@@ -45,10 +51,12 @@ enum StatusBolsa: string
         }
 
         return match ($this) {
-            self::EmTransito => [self::Disponivel],
+            self::EmTransito => [self::Disponivel, self::EmAnalise],
+            self::EmAnalise => [self::Disponivel, self::Recusada],
             self::Disponivel => [self::Reservada, self::Utilizada, self::Descartada],
-            self::Reservada => [self::Disponivel, self::Utilizada, self::Descartada],
-            self::Utilizada, self::Descartada => [],
+            self::Reservada => [self::Disponivel, self::EmTransito, self::Utilizada, self::Descartada],
+            self::Reservado => [self::Disponivel, self::EmTransito, self::Utilizada, self::Descartada],
+            self::Recusada, self::Utilizada, self::Descartada => [],
         };
     }
 

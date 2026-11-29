@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>Hemoglovida — Agende sua Doação</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ asset('assets/vendor/css/inter.css') }}" />
 
   <!-- Ícones: biblioteca Phosphor (única fonte de ícones usada no projeto) -->
-  <script src="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2"></script>
+  <link rel="stylesheet" href="{{ asset('assets/vendor/css/phosphor.css') }}" />
 
-  <link rel="stylesheet" href="{{ asset('css/usuario/variables.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/base.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/components.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/agendamentos.css') }}" />
+  <link rel="stylesheet" href="@assetv('css/usuario/variables.css')" />
+  <link rel="stylesheet" href="@assetv('css/usuario/base.css')" />
+  <link rel="stylesheet" href="@assetv('css/usuario/components.css')" />
+  <link rel="stylesheet" href="@assetv('css/usuario/agendamentos.css')" />
 </head>
 <body>
 
@@ -42,7 +42,7 @@
           <!-- CALENDÁRIO -->
           <div class="panel">
             <div class="cal-head">
-              <h2 id="calTitle">Março 2026</h2>
+              <h2 id="calTitle">Carregando calendário</h2>
               <div class="cal-nav">
                 <button id="prevMonth"><i class="ph ph-caret-left"></i></button>
                 <button id="nextMonth"><i class="ph ph-caret-right"></i></button>
@@ -72,7 +72,7 @@
             </div>
             <div class="summary-row">
               <div class="label">Data</div>
-              <div class="value" id="summaryDate">01 de Março de 2026</div>
+              <div class="value" id="summaryDate">Carregando data</div>
             </div>
             <div class="summary-row">
               <div class="label">Horário</div>
@@ -103,14 +103,15 @@
   <div class="overlay" id="overlay">
     <div class="modal">
       <button class="close" id="modalClose"><i class="ph ph-x"></i></button>
-      <div class="modal-icon" id="modalIcon"><i class="ph ph-calendar-x"></i></div>
-      <h2 id="modalTitle">Aguarde um pouco mais</h2>
-      <p id="modalText">Notamos que sua última doação foi recente. Para sua segurança, o intervalo mínimo entre doações é de 60 dias para homens e 90 dias para mulheres.</p>
+      <div class="modal-icon success" id="modalIcon"><i class="ph-fill ph-check-circle"></i></div>
+      <h2 id="modalTitle">Agendamento feito</h2>
+      <p id="modalText">Agendamento realizado, se cuide até a data da doação!</p>
       <button class="modal-btn" id="modalOk">Entendido</button>
     </div>
   </div>
 
-  <script src="{{ asset('js/usuario/components.js') }}"></script>
-  <script src="{{ asset('js/usuario/agendamentos.js') }}"></script>
+  <script src="@assetv('js/usuario/components.js')"></script>
+  <script src="@assetv('js/usuario/api.js')"></script>
+  <script src="@assetv('js/usuario/agendamentos.js')"></script>
 </body>
 </html>

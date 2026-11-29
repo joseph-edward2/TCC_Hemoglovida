@@ -15,15 +15,14 @@ class AgendamentoResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'protocolo_agendamento' => $this->protocolo_agendamento,
-            'cpf_doador' => $this->cpf_doador,
-            'id_evento' => $this->id_evento,
-            'cnes_hem' => $this->whenLoaded('hemocentro', fn () => $this->hemocentro->cnes_hem),
+            'id' => $this->id,
+            'id_evento' => $this->evento_id,
+            'cnes_hem' => $this->whenLoaded('hemocentro', fn () => $this->hemocentro->cnes),
             'data_hora_agendamento' => $this->data_hora_agendamento?->toISOString(),
             'data_hora_coleta' => $this->data_hora_coleta?->toISOString(),
-            'status_agendamento' => $this->status_agendamento,
-            'status_bolsa_doacao' => $this->status_bolsa_doacao,
-            'volume_ml_doacao' => $this->volume_ml_doacao,
+            'status' => $this->status,
+            'created_at' => $this->created_at?->toISOString(),
+            'updated_at' => $this->updated_at?->toISOString(),
         ];
     }
 }

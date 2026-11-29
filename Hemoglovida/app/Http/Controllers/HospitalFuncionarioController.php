@@ -19,7 +19,7 @@ class HospitalFuncionarioController extends Controller
             ->orderBy('nome_fun')
             ->get();
 
-        return view('hospital.Hospital_funcionarios', [
+        return view('gestao.hospital.Hospital_funcionarios', [
             'funcionarios' => $funcionarios,
             'totalFuncionarios' => $funcionarios->count(),
             'totalResponsaveis' => $funcionarios->where('tipo_fun', CargoFuncionario::Responsavel)->count(),
@@ -39,7 +39,7 @@ class HospitalFuncionarioController extends Controller
             'cnpj_hosp' => $cnpjHosp,
         ]));
 
-        return redirect()->route('hospital.funcionarios')
+        return redirect()->route('gestao.hospital.funcionarios')
             ->with('status', 'Funcionário cadastrado com sucesso.');
     }
 
@@ -51,7 +51,7 @@ class HospitalFuncionarioController extends Controller
 
         $funcionario->update($request->dadosAtualizacao());
 
-        return redirect()->route('hospital.funcionarios')
+        return redirect()->route('gestao.hospital.funcionarios')
             ->with('status', 'Funcionário atualizado com sucesso.');
     }
 
@@ -70,7 +70,7 @@ class HospitalFuncionarioController extends Controller
 
         $funcionario->delete();
 
-        return redirect()->route('hospital.funcionarios')
+        return redirect()->route('gestao.hospital.funcionarios')
             ->with('status', 'Funcionário removido com sucesso.');
     }
 

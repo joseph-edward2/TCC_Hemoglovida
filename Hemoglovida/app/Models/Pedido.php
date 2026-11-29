@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\StatusPedido;
 use App\Enums\TipoSanguineo;
 use App\Enums\UrgenciaPedido;
+use App\Models\Gestao\Hemocentro;
 use Database\Factories\PedidoFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

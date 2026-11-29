@@ -15,16 +15,19 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // User::factory(10)->create();
 
-        $this->call([
-            HemocentroLoginSeeder::class,
-            HospitalLoginSeeder::class,
-            DemoDataSeeder::class,
-            HospitalDemoSeeder::class,
-        ]);
+        if (! User::where('email', 'test@example.com')->exists()) {
+            User::factory()->create([
+                'name' => 'Test User',
+                'email' => 'test@example.com',
+            ]);
+        }
+
+        $this->call(DoadorDemoSeeder::class);
+        $this->call(HemocentroLoginSeeder::class);
+        $this->call(HospitalLoginSeeder::class);
+        $this->call(DemoDataSeeder::class);
+        $this->call(HospitalDemoSeeder::class);
     }
 }

@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\Agendamento;
-use App\Models\Doador;
 use App\Models\Evento;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -15,8 +14,8 @@ class AgendamentoFactory extends Factory
     public function configure(): static
     {
         return $this->afterMaking(function (Agendamento $agendamento): void {
-            if ($agendamento->cnes_hem === null) {
-                $agendamento->cnes_hem = $agendamento->evento->cnes_hem;
+            if ($agendamento->hemocentro_id === null) {
+                $agendamento->hemocentro_id = $agendamento->evento->hemocentro_id;
             }
         });
     }
@@ -29,11 +28,11 @@ class AgendamentoFactory extends Factory
     public function definition(): array
     {
         return [
-            'cpf_doador' => Doador::factory(),
-            'id_evento' => Evento::factory(),
-            'cnes_hem' => null,
+            'cpf_doador' => fake()->numerify('###########'),
+            'evento_id' => Evento::factory(),
+            'hemocentro_id' => null,
             'data_hora_agendamento' => fake()->dateTimeBetween('+1 day', '+1 month'),
-            'status_agendamento' => 'agendado',
+            'status' => 'agendado',
         ];
     }
 }

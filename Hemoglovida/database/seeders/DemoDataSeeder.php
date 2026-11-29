@@ -2,14 +2,14 @@
 
 namespace Database\Seeders;
 
-use App\Models\Agendamento;
 use App\Models\BolsaSangue;
-use App\Models\Doador;
-use App\Models\Evento;
 use App\Models\Funcionario;
-use App\Models\Hemocentro;
+use App\Models\Gestao\Agendamento;
+use App\Models\Gestao\Doador;
+use App\Models\Gestao\Evento;
+use App\Models\Gestao\Hemocentro;
+use App\Models\Gestao\Notificacao;
 use App\Models\Hospital;
-use App\Models\Notificacao;
 use App\Models\Pedido;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;

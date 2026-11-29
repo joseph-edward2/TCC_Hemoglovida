@@ -27,15 +27,15 @@ class BolsaSangueResource extends JsonResource
             'vencida' => (bool) $this->vencida,
             'data_hora_envio_bolsa' => $this->when(
                 in_array($request->route()?->getName(), [
-                    'hospital.estoque.bolsa',
-                    'hospital.estoque.bolsa.update',
+                    'gestao.hospital.estoque.bolsa',
+                    'gestao.hospital.estoque.bolsa.update',
                 ], true),
                 fn () => $this->data_hora_envio_bolsa?->toISOString(),
             ),
             'paciente_destino_bolsa' => $this->when(
                 in_array($request->route()?->getName(), [
-                    'hospital.estoque.bolsa',
-                    'hospital.estoque.bolsa.update',
+                    'gestao.hospital.estoque.bolsa',
+                    'gestao.hospital.estoque.bolsa.update',
                 ], true),
                 fn () => $this->paciente_destino_bolsa,
             ),

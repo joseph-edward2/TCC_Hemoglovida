@@ -9,6 +9,7 @@ enum StatusPedido: string
     case EmSeparacao = 'em_separacao';
     case Enviado = 'enviado';
     case Entregue = 'entregue';
+    case Recusado = 'recusado';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum StatusPedido: string
             self::EmSeparacao => 'Em separação',
             self::Enviado => 'Enviado',
             self::Entregue => 'Entregue',
+            self::Recusado => 'Recusado',
         };
     }
 
@@ -32,6 +34,7 @@ enum StatusPedido: string
             self::EmSeparacao => 3,
             self::Enviado => 4,
             self::Entregue => 5,
+            self::Recusado => 0,
         };
     }
 }

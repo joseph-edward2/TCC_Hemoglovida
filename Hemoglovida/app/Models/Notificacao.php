@@ -3,49 +3,56 @@
 namespace App\Models;
 
 use Database\Factories\NotificacaoFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Notificacao extends Model
 {
+    /** @var string */
+    protected $table = 'notificacoes';
+
     /** @use HasFactory<NotificacaoFactory> */
     use HasFactory;
 
-    protected $table = 'notificacao';
-
-    protected $primaryKey = 'id_notificacao';
-
-    public $timestamps = false;
-
+    /** @var array<int, string> */
     protected $fillable = [
-        'cpf_doador',
-        'id_evento',
-        'protocolo_agendamento',
-        'tipo_notificacao',
-        'dist_notificacao',
-        'criada_em',
+        'doador_id',
+        'tipo',
+        'titulo',
+        'mensagem',
+        'dados',
+        'lida_em',
     ];
 
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
-            'criada_em' => 'datetime',
+            'dados' => 'array',
+            'lida_em' => 'datetime',
         ];
+    }
+
+    /**
+     * @param  Builder<Notificacao>  $consulta
+     * @return Builder<Notificacao>
+     */
+    public function scopeVisiveis(Builder $consulta): Builder
+    {
+        return $consulta
+            ->whereNull('dados->removido_pelo_doador')
+            ->where(function (Builder $query): void {
+                $query->whereNull('dados->expira_em')
+                    ->orWhere('dados->expira_em', '>=', now()->toIso8601String());
+            });
     }
 
     public function doador(): BelongsTo
     {
-        return $this->belongsTo(Doador::class, 'cpf_doador', 'cpf_doador');
-    }
-
-    public function evento(): BelongsTo
-    {
-        return $this->belongsTo(Evento::class, 'id_evento', 'id_evento');
-    }
-
-    public function agendamento(): BelongsTo
-    {
-        return $this->belongsTo(Agendamento::class, 'protocolo_agendamento', 'protocolo_agendamento');
+        return $this->belongsTo(Doador::class, 'doador_id');
     }
 }

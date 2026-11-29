@@ -19,7 +19,7 @@ class HemocentroFuncionarioController extends Controller
             ->orderBy('nome_fun')
             ->get();
 
-        return view('hemocentro.Hem_funcionarios', [
+        return view('gestao.hemocentro.Hem_funcionarios', [
             'funcionarios' => $funcionarios,
             'totalFuncionarios' => $funcionarios->count(),
             'totalResponsaveis' => $funcionarios->where('tipo_fun', CargoFuncionario::Responsavel)->count(),
@@ -39,7 +39,7 @@ class HemocentroFuncionarioController extends Controller
             'cnpj_hosp' => null,
         ]));
 
-        return redirect()->route('hemocentro.funcionarios')
+        return redirect()->route('gestao.hemocentro.funcionarios')
             ->with('status', 'Funcionário cadastrado com sucesso.');
     }
 
@@ -51,7 +51,7 @@ class HemocentroFuncionarioController extends Controller
 
         $funcionario->update($request->dadosAtualizacao());
 
-        return redirect()->route('hemocentro.funcionarios')
+        return redirect()->route('gestao.hemocentro.funcionarios')
             ->with('status', 'Funcionário atualizado com sucesso.');
     }
 
@@ -70,7 +70,7 @@ class HemocentroFuncionarioController extends Controller
 
         $funcionario->delete();
 
-        return redirect()->route('hemocentro.funcionarios')
+        return redirect()->route('gestao.hemocentro.funcionarios')
             ->with('status', 'Funcionário removido com sucesso.');
     }
 
