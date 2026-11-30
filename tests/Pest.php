@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Doador;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 /*
@@ -44,7 +46,14 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * @param  array<string, mixed>  $atributos
+ */
+function doadorAutenticado(array $atributos = []): Doador
 {
-    // ..
+    $doador = Doador::factory()->create($atributos);
+    Auth::guard('doador')->login($doador);
+    session()->put('doador_senha_carimbo', $doador->getAuthPassword());
+
+    return $doador;
 }

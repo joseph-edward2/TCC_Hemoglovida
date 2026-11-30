@@ -1,7 +1,8 @@
 <?php
 
+use App\Models\Doador;
 use App\Models\Funcionario;
-use App\Models\Hemocentro;
+use App\Models\Gestao\Hemocentro;
 use App\Models\Hospital;
 use App\Models\User;
 
@@ -45,11 +46,22 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        'doador' => [
+            'driver' => 'session',
+            'provider' => 'doadores',
+        ],
+
         'hemocentro' => [
             'driver' => 'session',
             'provider' => 'hemocentros',
         ],
-        'hospital' => ['driver' => 'session', 'provider' => 'hospitais'],
+
+        'hospital' => [
+            'driver' => 'session',
+            'provider' => 'hospitais',
+        ],
+
         'funcionario' => [
             'driver' => 'session',
             'provider' => 'funcionarios',
@@ -78,20 +90,31 @@ return [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
         ],
-        'hemocentros' => [
-            'driver' => 'eloquent',
-            'model' => Hemocentro::class,
-        ],
-        'hospitais' => ['driver' => 'eloquent', 'model' => Hospital::class],
-        'funcionarios' => [
-            'driver' => 'eloquent',
-            'model' => Funcionario::class,
-        ],
 
         // 'users' => [
         //     'driver' => 'database',
         //     'table' => 'users',
         // ],
+
+        'doadores' => [
+            'driver' => 'eloquent',
+            'model' => Doador::class,
+        ],
+
+        'hemocentros' => [
+            'driver' => 'eloquent',
+            'model' => Hemocentro::class,
+        ],
+
+        'hospitais' => [
+            'driver' => 'eloquent',
+            'model' => Hospital::class,
+        ],
+
+        'funcionarios' => [
+            'driver' => 'eloquent',
+            'model' => Funcionario::class,
+        ],
     ],
 
     /*
@@ -116,6 +139,13 @@ return [
     'passwords' => [
         'users' => [
             'provider' => 'users',
+            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+
+        'doadores' => [
+            'provider' => 'doadores',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
             'expire' => 60,
             'throttle' => 60,

@@ -1,5 +1,10 @@
+
+
 const btnNovaRequisicao = document.getElementById('btnNovaRequisicao');
 const formNovaRequisicao = document.getElementById('formNovaRequisicao');
+
+const tipoSanguineoEl = document.getElementById('tipoSanguineo');
+const tipoSanguineoValor = document.getElementById('tipoSanguineoValor');
 
 const qtyInput = document.getElementById('qtyInput');
 const qtyMenos = document.getElementById('qtyMenos');
@@ -10,12 +15,43 @@ const btnTrocarArquivo = document.getElementById('btnTrocarArquivo');
 const nomeArquivo = document.getElementById('nomeArquivo');
 const metaArquivo = document.getElementById('metaArquivo');
 
+const formRequisicao = document.getElementById('formRequisicao');
+const msgEl = document.getElementById('msg');
+
+
+// ------------------------------------------------------
+// 1. Botão "Nova Requisição" leva até o formulário
+// ------------------------------------------------------
 if (btnNovaRequisicao) {
   btnNovaRequisicao.addEventListener('click', function () {
     formNovaRequisicao.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }
 
+
+// ------------------------------------------------------
+// 2. Seleção do tipo sanguíneo (só um ativo por vez)
+// ------------------------------------------------------
+if (tipoSanguineoEl) {
+  tipoSanguineoEl.addEventListener('click', function (e) {
+    const botao = e.target.closest('.blood-select__btn');
+    if (!botao) return;
+
+    // Tira o destaque de todos os botões...
+    tipoSanguineoEl.querySelectorAll('.blood-select__btn').forEach(function (b) {
+      b.classList.remove('blood-select__btn--active');
+    });
+
+    // ...e destaca só o que foi clicado
+    botao.classList.add('blood-select__btn--active');
+    tipoSanguineoValor.value = botao.textContent.trim();
+  });
+}
+
+
+// ------------------------------------------------------
+// 3. Stepper de quantidade (botões - e +)
+// ------------------------------------------------------
 if (qtyMenos && qtyMais && qtyInput) {
   qtyMenos.addEventListener('click', function () {
     const valorAtual = Number(qtyInput.value) || 1;
@@ -28,6 +64,10 @@ if (qtyMenos && qtyMais && qtyInput) {
   });
 }
 
+
+// ------------------------------------------------------
+// 4. Upload do documento (mostra o nome do arquivo escolhido)
+// ------------------------------------------------------
 if (btnTrocarArquivo) {
   btnTrocarArquivo.addEventListener('click', function () {
     inputArquivo.click();
@@ -46,20 +86,18 @@ if (inputArquivo) {
   });
 }
 
-const tabelaRequisicoes = document.querySelector('.requests-table');
 
-if (tabelaRequisicoes) {
-  tabelaRequisicoes.addEventListener('click', function (e) {
-    const botao = e.target.closest('.btn-confirm-sm');
-    if (!botao) return;
+// ------------------------------------------------------
+// 5. Envio do formulário
+// (usa enviarParaAPI, iniciarCarregamento e
+// mostrarMensagem do base.js)
+// ------------------------------------------------------
+if (formRequisicao) {
+  formRequisicao.addEventListener('submit', function (e) {
+    e.preventDefault();
 
-    const linha = botao.closest('tr');
-    const rotulo = linha.querySelector('.timeline__label');
-
-    if (rotulo) rotulo.textContent = 'Entregue';
-
-    botao.classList.remove('btn-confirm-sm');
-    botao.classList.add('btn-outline-sm');
-    botao.textContent = 'Ver PDF';
+    if (formRequisicao.dataset.url) {
+      window.location.assign(formRequisicao.dataset.url);
+    }
   });
 }

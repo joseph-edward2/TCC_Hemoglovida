@@ -8,11 +8,16 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentoRequisicao
 {
+    public static function arquivoPrivado(?string $arquivo): bool
+    {
+        return preg_match('~^(?:requisicoes-pedido/|requisicoes/(?:[0-9]{14}/)?)[a-zA-Z0-9_-]+\.pdf$~D', $arquivo ?? '') === 1;
+    }
+
     public static function url(?string $valor, int $pedido, string $rota): ?string
     {
         $valor = trim($valor ?? '');
-        if (str_starts_with($valor, 'requisicoes-pedido/')) {
-            return route($rota, $pedido);
+        if (Str::startsWith($valor, ['requisicoes-pedido/', 'requisicoes/'])) {
+            return self::arquivoPrivado($valor) ? route($rota, $pedido) : null;
         }
         if (Str::isUrl($valor, ['http', 'https'])) {
             return $valor;
@@ -27,8 +32,13 @@ class DocumentoRequisicao
     public static function exibir(?string $arquivo, int $pedido): StreamedResponse
     {
         $disk = Storage::disk('local');
-        abort_unless(preg_match('~^requisicoes-pedido/[a-zA-Z0-9]+\.pdf$~D', $arquivo ?? '') && $disk->exists($arquivo), 404);
+        abort_unless(self::arquivoPrivado($arquivo) && $disk->exists($arquivo), 404);
 
-        return $disk->response($arquivo, "requisicao-{$pedido}.pdf", ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+        return $disk->response($arquivo, "requisicao-{$pedido}.pdf", [
+            'Content-Type' => 'application/pdf',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Frame-Options' => 'SAMEORIGIN',
+        ]);
     }
 }

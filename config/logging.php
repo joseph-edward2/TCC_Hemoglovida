@@ -1,6 +1,8 @@
 <?php
 
+use App\Logging\SanitizarDadosSensiveis;
 use Monolog\Handler\NullHandler;
+use Monolog\Handler\RotatingFileHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
 use Monolog\Processor\PsrLogMessageProcessor;
@@ -56,6 +58,17 @@ return [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),
             'ignore_exceptions' => false,
+        ],
+
+        'seguranca' => [
+            'driver' => 'monolog',
+            'level' => env('HEMOGLOVIDA_AUDITORIA_NIVEL', 'info'),
+            'handler' => RotatingFileHandler::class,
+            'handler_with' => [
+                'filename' => storage_path('logs/seguranca.log'),
+                'maxFiles' => (int) env('HEMOGLOVIDA_LOGS_AUDITORIA_DIAS', 180),
+            ],
+            'processors' => [SanitizarDadosSensiveis::class],
         ],
 
         'single' => [

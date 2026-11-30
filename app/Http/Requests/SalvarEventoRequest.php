@@ -21,6 +21,8 @@ class SalvarEventoRequest extends FormRequest
      */
     public function rules(): array
     {
+        $cidades = array_keys(config('hemoglovida.cidades', []));
+
         return [
             'imagem' => $this->route('categoria') === 'campanha'
                 ? ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048']
@@ -35,6 +37,7 @@ class SalvarEventoRequest extends FormRequest
             'urgencia' => ['required', 'string', Rule::in(self::URGENCIAS)],
             'publico' => ['required', 'string', Rule::in(self::publicos($this->route('categoria')))],
             'status' => ['required', 'string', 'in:publicado,rascunho,pausado'],
+            'cidade' => ['nullable', 'string', Rule::in($cidades)],
         ];
     }
 
@@ -61,15 +64,21 @@ class SalvarEventoRequest extends FormRequest
             'tipos.*.distinct' => 'Selecione cada tipo sanguíneo apenas uma vez.',
             'urgencia.in' => 'Selecione um nível de urgência válido.',
             'publico.in' => 'Selecione um público-alvo válido.',
+            'cidade.in' => 'Selecione uma cidade válida.',
         ];
     }
 
-    /** @return array{titulo_evento: string, local_evento: string, desc_evento: ?string, data_hora_evento: CarbonImmutable, expiracao_evento: ?string, tipos_sanguineos: string, urgencia: string, publico_alvo: string, status_evento: string} */
+    /** @return array{titulo_evento: string, local_evento: string, desc_evento: ?string, data_hora_evento: CarbonImmutable, expiracao_evento: ?string, tipos_sanguineos: string, urgencia: string, publico_alvo: string, status_evento: string, cidade?: ?string, uf?: ?string} */
     public function dadosEvento(?string $inicioAnterior = null): array
     {
         $inicio = CarbonImmutable::parse($this->validated('inicio'), self::TIMEZONE);
         if ($inicioAnterior !== null) {
             $inicio = $inicio->setTimeFrom(CarbonImmutable::parse($inicioAnterior, 'UTC')->setTimezone(self::TIMEZONE));
+        }
+
+        $localizacao = $this->safe()->only(['cidade']);
+        if (array_key_exists('cidade', $localizacao)) {
+            $localizacao['uf'] = $this->ufParaCidade($localizacao['cidade']);
         }
 
         return [
@@ -82,6 +91,18 @@ class SalvarEventoRequest extends FormRequest
             'urgencia' => $this->validated('urgencia'),
             'publico_alvo' => $this->validated('publico'),
             'status_evento' => $this->validated('status'),
+            ...$localizacao,
         ];
+    }
+
+    private function ufParaCidade(?string $cidade): ?string
+    {
+        if ($cidade === null) {
+            return null;
+        }
+
+        $uf = config("hemoglovida.cidades.$cidade.uf");
+
+        return is_string($uf) ? $uf : null;
     }
 }

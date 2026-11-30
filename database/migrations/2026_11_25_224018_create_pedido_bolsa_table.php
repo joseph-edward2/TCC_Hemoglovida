@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('pedido_bolsa')) {
+            return;
+        }
+
         Schema::create('pedido_bolsa', function (Blueprint $table): void {
             $table->foreignId('id_ped')->constrained('pedido', 'id_ped');
             $table->char('isbt', 20);

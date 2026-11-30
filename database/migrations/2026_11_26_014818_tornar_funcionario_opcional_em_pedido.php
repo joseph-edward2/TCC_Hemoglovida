@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('pedido') || ! Schema::hasColumn('pedido', 'cod_reg_fun')) {
+            return;
+        }
+
         Schema::table('pedido', function (Blueprint $table): void {
             $table->unsignedBigInteger('cod_reg_fun')->nullable()->change();
         });
@@ -21,6 +25,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (! Schema::hasTable('pedido') || ! Schema::hasColumn('pedido', 'cod_reg_fun')) {
+            return;
+        }
+
         Schema::table('pedido', function (Blueprint $table): void {
             $table->unsignedBigInteger('cod_reg_fun')->change();
         });

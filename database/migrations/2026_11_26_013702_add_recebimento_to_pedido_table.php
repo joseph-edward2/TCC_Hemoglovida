@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('pedido') || Schema::hasColumn('pedido', 'data_hora_recebimento_ped')) {
+            return;
+        }
+
         Schema::table('pedido', function (Blueprint $table): void {
             $table->dateTime('data_hora_recebimento_ped')->nullable();
         });
@@ -21,6 +25,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (! Schema::hasTable('pedido') || ! Schema::hasColumn('pedido', 'data_hora_recebimento_ped')) {
+            return;
+        }
+
         Schema::table('pedido', function (Blueprint $table): void {
             $table->dropColumn('data_hora_recebimento_ped');
         });

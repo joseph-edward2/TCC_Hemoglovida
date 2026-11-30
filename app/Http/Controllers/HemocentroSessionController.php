@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Funcionario;
+use App\Rules\Cpf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,8 +24,14 @@ class HemocentroSessionController extends Controller
         $document = str_replace(['.', '-'], '', $credentials['login']);
         $isCnes = strlen($document) === 7;
 
-        if ($isCnes ? $document === '0000000' : ! $this->validCpf($document)) {
+        if ($isCnes ? $document === '0000000' : ! Cpf::isValid($document)) {
             throw ValidationException::withMessages(['login' => 'Informe um CNES de 7 dígitos ou um CPF válido.']);
+        }
+
+        if (! $isCnes && Funcionario::where('cpf_fun', $document)->whereNull('cnes_hem')->exists()) {
+            throw ValidationException::withMessages([
+                'login' => 'Este CPF pertence a um funcionário de hospital. Entre pelo login do hospital.',
+            ]);
         }
 
         $guard = Auth::guard($isCnes ? 'hemocentro' : 'funcionario');
@@ -39,36 +47,16 @@ class HemocentroSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('hemocentro.inicio'));
+        return redirect()->intended(route('gestao.hemocentro.inicio'));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::logout();
+        Auth::guard('hemocentro')->logout();
+        Auth::guard('funcionario')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('hemocentro.login');
-    }
-
-    private function validCpf(string $cpf): bool
-    {
-        if ($cpf === str_repeat($cpf[0], 11)) {
-            return false;
-        }
-
-        for ($position = 9; $position <= 10; $position++) {
-            $sum = 0;
-            for ($index = 0; $index < $position; $index++) {
-                $sum += (int) $cpf[$index] * ($position + 1 - $index);
-            }
-
-            $remainder = $sum % 11;
-            if ((int) $cpf[$position] !== ($remainder < 2 ? 0 : 11 - $remainder)) {
-                return false;
-            }
-        }
-
-        return true;
+        return redirect()->route('gestao.hemocentro.login');
     }
 }

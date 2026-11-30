@@ -1,0 +1,35 @@
+# Decisões do módulo do doador
+
+- Autenticação com sessão Laravel + CSRF, sem Sanctum/tokens: o projeto já é server-rendered e os endpoints são consumidos pelo mesmo navegador.
+- Guard `doador`, provider `doadores` e broker `doadores`, todos aditivos em `config/auth.php`, para não afetar usuários/agendamentos existentes.
+- Login em duas etapas por e-mail (código de 6 dígitos), sem SMS e sem TOTP.
+- Senha do doador em `senha_doador`, com cast `hashed`; `getAuthPasswordName()` customizado.
+- Mensagens de erro genéricas para cadastro duplicado, recuperação de senha e alteração de e-mail/telefone, evitando enumeração.
+- CPF armazenado apenas como dígitos; APIs retornam CPF mascarado, exceto `/perfil/exportar`.
+- Fotos no disco privado `local`, nunca em `public`; leitura autorizada apenas pelo dono via endpoint de streaming. O upload é regravado com GD antes de salvar para descartar EXIF e comentários do arquivo original, sem adicionar dependência.
+- Nenhuma dependência PHP nova foi adicionada: o comprovante PDF é gerado por um escritor mínimo em `App\Services\ComprovantePdf` e o QR é um payload HMAC assinado (a renderização da imagem fica para o cliente).
+- Consultas a `Agendamento`, `Evento` e `Hemocentro` ficam somente em Dashboard e Caderneta, conforme a regra de zona congelada.
+- Encerrar conta apaga doador, notificações e foto, mas preserva agendamentos (histórico do hemocentro).
+- Proteção das páginas HTML do doador é opcional via `HEMOGLOVIDA_PROTEGER_PAGINAS`, com padrão `false` para não quebrar o fluxo atual.
+- A trava `storage/app/check-hashes.php` verifica 28 trechos/arquivos congelados; deve ser executada ao final de cada fase.
+- Nenhuma alteração em `lang/`, `APP_LOCALE`, seeders existentes, models/migrations de agendamento ou CSS/JS compartilhados.
+- O front do doador usa um único helper `ApiDoador` para fetch, CSRF, envelope `data` e erros; os scripts de página apenas preenchem/validam formulários e renderizam texto com `textContent`.
+- A tela "Pedidos de Doação" passou a consumir `/notificacoes` (com `meta_resumo` e lista branca em `dados`), sem endpoints de pedidos próprios.
+- O QR da caderneta é gerado localmente com `qrcode-generator@1.4.4` (MIT, vendor fixo e versionado); nenhum serviço externo de QR e nenhuma biblioteca npm/composer nova foi adicionada.
+- Dados sem origem na API (distância, meta atingida) e valores fixos de demonstração foram removidos das views de dashboard, pedidos e caderneta.
+- A senha atual é coletada em campos explícitos antes de alterar e-mail/telefone/senha e antes de encerrar a conta; ela nunca é gravada em armazenamento do navegador.
+- A diretiva `@assetv` acrescenta `?v=<mtime>` aos assets locais para invalidar cache sem mudar o nome dos arquivos; as páginas legais usam essa diretiva e CSS próprio.
+- O QR da caderneta é desenhado em `<canvas>` com escala de 4 px por módulo e margem silenciosa de 4 módulos; a imagem antiga via `<img>`/`createDataURL` foi removida.
+- O seeder demonstrativo gera, salva e exibe uma nova senha a cada execução fora de produção, inclusive para o doador já existente; apenas notificações e doador são idempotentes.
+- Inter e Phosphor foram vendorizados em `public/assets/vendor/` para as páginas do doador; nenhuma dependência npm foi adicionada. A home pública ainda carrega Leaflet, Google Fonts e Phosphor por CDN, então recebe uma CSP própria em vez de alterar a zona congelada ou adicionar pacotes.
+- A CSP da aplicação é fixa em `config/hemoglovida.php`; a antiga variável `HEMOGLOVIDA_CSP_HTML` foi removida para impedir enfraquecimento por configuração de ambiente. Há uma CSP separada, restrita aos CDNs da home pública.
+- A trilha de auditoria usa o canal `seguranca` com redaction automática; identificadores de login/recuperação são registrados apenas como hash SHA-256 truncado.
+- A limpeza de notificações (90 dias) e de tokens de redefinição (1 dia) roda diariamente pelo agendador do Laravel; logs de auditoria são mantidos por 180 dias por padrão.
+- O preflight não silencia a API de agendamentos sem autenticação: ela aparece como `BLOQUEADOR EXTERNO` porque a correção depende de autorização para alterar a zona congelada.
+
+- Home do doador (`usuario/index.blade.php`) usa assets locais versionados por `@assetv`, com Leaflet 1.9.4 vendorizado em `public/assets/vendor/leaflet/`; sem CDNs externos. CSP da home permite apenas `self`, tiles OSM e `i.ibb.co` necess?rio pela logo herdada.
+- `Referrer-Policy` ? seletiva por rota: `strict-origin-when-cross-origin` em `/` e `/usuario/index.html`; `no-referrer` nas demais p?ginas do doador.
+- HSTS: somente produ??o + HTTPS + config habilitada, `max-age` m?nimo 31536000, sem `includeSubDomains`.
+- Avatar/nome no dashboard/navbar: markup declarativo com `data-nome-doador`, `data-avatar-doador`, `data-avatar-fallback-icon`; `layout-doador.js` observa DOM por at? 3s e busca perfil quando necess?rio, mantendo API compat?vel.
+- Upload de foto: se GD indispon?vel, endpoint retorna 503 auditado; EXIF/orienta??o JPEG saneado quando poss?vel; resposta de foto com ETag SHA-256 do conte?do/304 e `Cache-Control: private, no-cache`; grava??o trata falha de persist?ncia removendo arquivo rec?m-enviado.
+- Revis?o geral Tarefa 7 registrada em `docs/REVISAO-GERAL-DOADOR.md`; corre??es de alto/m?dio aplicadas com testes.

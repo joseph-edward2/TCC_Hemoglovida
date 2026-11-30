@@ -11,9 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('hemocentro')) {
+            return;
+        }
+
         Schema::table('hemocentro', function (Blueprint $table): void {
-            $table->json('configuracao_agenda')->nullable();
-            $table->unsignedInteger('versao_agenda')->default(0);
+            if (! Schema::hasColumn('hemocentro', 'configuracao_agenda')) {
+                $table->json('configuracao_agenda')->nullable();
+            }
+            if (! Schema::hasColumn('hemocentro', 'versao_agenda')) {
+                $table->unsignedInteger('versao_agenda')->default(0);
+            }
         });
     }
 
@@ -22,8 +30,16 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (! Schema::hasTable('hemocentro')) {
+            return;
+        }
+
         Schema::table('hemocentro', function (Blueprint $table): void {
-            $table->dropColumn(['configuracao_agenda', 'versao_agenda']);
+            foreach (['configuracao_agenda', 'versao_agenda'] as $column) {
+                if (Schema::hasColumn('hemocentro', $column)) {
+                    $table->dropColumn($column);
+                }
+            }
         });
     }
 };

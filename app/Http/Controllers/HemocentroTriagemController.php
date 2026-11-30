@@ -13,11 +13,13 @@ use Throwable;
 
 class HemocentroTriagemController extends Controller
 {
+    private const VALIDITY_DAYS_AFTER_ANALYSIS = 35;
+
     public function index(Request $request): View
     {
         $bags = $this->pendingBags($request)->orderBy('isbt')->get(['isbt', 'tipo_bolsa', 'laudo_path']);
 
-        return view('hemocentro.Hem_Triagem', compact('bags'));
+        return view('gestao.hemocentro.Hem_Triagem', compact('bags'));
     }
 
     public function anexar(Request $request, string $isbt): RedirectResponse
@@ -42,7 +44,7 @@ class HemocentroTriagemController extends Controller
             throw $exception;
         }
 
-        return to_route('hemocentro.triagem')->with('status', "Laudo anexado à bolsa {$isbt}.");
+        return to_route('gestao.hemocentro.triagem')->with('status', "Laudo anexado à bolsa {$isbt}.");
     }
 
     public function laudo(Request $request, string $isbt): StreamedResponse
@@ -58,17 +60,22 @@ class HemocentroTriagemController extends Controller
     {
         $status = $request->validate(['status' => ['required', 'string', 'in:disponivel,recusada']])['status'];
         $bag = $this->pendingBags($request)->where('isbt', $isbt);
-        $updated = (clone $bag)->whereNotNull('laudo_path')->update(['disponibilidade_bolsa' => $status]);
+        $changes = ['disponibilidade_bolsa' => $status];
+        if ($status === 'disponivel') {
+            $changes['data_venc_bolsa'] = now('America/Sao_Paulo')->addDays(self::VALIDITY_DAYS_AFTER_ANALYSIS)->toDateString();
+        }
+
+        $updated = (clone $bag)->whereNotNull('laudo_path')->update($changes);
 
         if ($updated === 0) {
             abort_unless($bag->exists(), 404);
 
-            return to_route('hemocentro.triagem')->withErrors(['laudo' => 'Anexe o laudo antes de concluir a triagem.']);
+            return to_route('gestao.hemocentro.triagem')->withErrors(['laudo' => 'Anexe o laudo antes de concluir a triagem.']);
         }
 
         $result = $status === 'recusada' ? 'recusada' : 'liberada para o estoque';
 
-        return to_route('hemocentro.triagem')->with('status', "Bolsa {$isbt} {$result}.");
+        return to_route('gestao.hemocentro.triagem')->with('status', "Bolsa {$isbt} {$result}.");
     }
 
     private function pendingBags(Request $request): Builder

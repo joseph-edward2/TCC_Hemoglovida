@@ -2,45 +2,40 @@
 
 namespace Database\Seeders;
 
+use App\Enums\CargoFuncionario;
 use App\Models\Funcionario;
-use App\Models\Hemocentro;
+use App\Models\Gestao\Hemocentro;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use RuntimeException;
 
 class HemocentroLoginSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Seed the application's database.
      */
     public function run(): void
     {
-        if (! app()->isLocal() || Hemocentro::query()->exists() || Funcionario::query()->exists()) {
-            throw new RuntimeException('O cadastro de demonstração exige um banco local sem hemocentros e funcionários.');
-        }
+        $hemocentro = Hemocentro::updateOrCreate(
+            ['cnes_hem' => '0000001'],
+            [
+                'nome_hem' => 'Hemocentro Central',
+                'cnpj_hem' => '22333444000181',
+                'endereco_hem' => 'Rua Central, 100',
+                'contato_hem' => '(11) 4000-0001',
+                'senha_hem' => 'hemocentro123',
+            ],
+        );
 
-        $password = $this->command?->secret('Escolha a senha dos dois acessos de demonstração');
-
-        if (! is_string($password) || mb_strlen($password) < 8 || strlen($password) > 72) {
-            throw new RuntimeException('A senha precisa ter pelo menos 8 caracteres e no máximo 72 bytes.');
-        }
-
-        $hemocentro = DB::transaction(function () use ($password): Hemocentro {
-            $hemocentro = Hemocentro::factory()->create([
-                'cnes_hem' => '0000001',
-                'senha_hem' => $password,
-            ]);
-
-            Funcionario::factory()->create([
+        Funcionario::firstOrCreate(
+            ['cpf_fun' => '28001238938'],
+            [
                 'cnes_hem' => $hemocentro->cnes_hem,
-                'cpf_fun' => '28001238938',
                 'nome_fun' => 'Funcionário de demonstração',
-                'senha_fun' => $password,
-            ]);
+                'senha_fun' => 'funcionario123',
+                'tipo_fun' => CargoFuncionario::Administrativo->value,
+            ],
+        );
 
-            return $hemocentro;
-        });
-
-        $this->command?->info("CNES: {$hemocentro->cnes_hem} | CPF: 280.012.389-38");
+        $this->command?->info('Hemocentro: CNES 0000001 | senha: hemocentro123');
+        $this->command?->info('Funcionário: CPF 280.012.389-38 | senha: funcionario123');
     }
 }

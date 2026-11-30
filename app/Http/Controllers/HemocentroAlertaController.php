@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SalvarEventoRequest;
+use App\Services\AlertasParaDoadoresService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
@@ -61,7 +62,7 @@ class HemocentroAlertaController extends Controller
             ->selectRaw('COUNT(DISTINCT n.cpf_doador) AS alcance, 100.0 * COUNT(DISTINCT a.cpf_doador) / COUNT(DISTINCT n.cpf_doador) AS taxa')
             ->get()->keyBy('id_evento');
 
-        return view('hemocentro.Hem_Alertas', [
+        return view('gestao.hemocentro.Hem_Alertas', [
             'alerts' => $alerts,
             'campaigns' => $campaigns,
             'expiredEvents' => $events->where('expired', true)->sortByDesc('expiracao_evento'),
@@ -79,20 +80,24 @@ class HemocentroAlertaController extends Controller
         ]);
     }
 
-    public function store(SalvarEventoRequest $request, string $categoria): RedirectResponse
+    public function store(SalvarEventoRequest $request, string $categoria, AlertasParaDoadoresService $alertas): RedirectResponse
     {
-        DB::transaction(function () use ($request, $categoria): void {
+        $eventoId = DB::transaction(function () use ($request, $categoria): int {
             $id = DB::table('evento')->insertGetId($request->dadosEvento() + [
                 'cnes_hem' => $request->user()->cnes_hem,
                 'tipo_evento' => ucfirst($categoria),
             ], 'id_evento');
             $this->salvarImagem($request, $id);
+
+            return $id;
         });
 
-        return to_route('hemocentro.alertas')->with('status', 'Evento salvo.');
+        $alertas->sincronizar(ucfirst($categoria), $eventoId);
+
+        return to_route('gestao.hemocentro.alertas')->with('status', 'Evento salvo.');
     }
 
-    public function update(SalvarEventoRequest $request, string $categoria, int $evento): RedirectResponse
+    public function update(SalvarEventoRequest $request, string $categoria, int $evento, AlertasParaDoadoresService $alertas): RedirectResponse
     {
         $query = $this->evento($request, $categoria, $evento);
         DB::transaction(function () use ($query, $request, $evento): void {
@@ -101,7 +106,9 @@ class HemocentroAlertaController extends Controller
             $this->salvarImagem($request, $evento);
         });
 
-        return to_route('hemocentro.alertas')->with('status', 'Evento atualizado.');
+        $alertas->sincronizar(ucfirst($categoria), $evento);
+
+        return to_route('gestao.hemocentro.alertas')->with('status', 'Evento atualizado.');
     }
 
     private function salvarImagem(SalvarEventoRequest $request, int $evento): void
@@ -127,7 +134,7 @@ class HemocentroAlertaController extends Controller
         ]);
     }
 
-    public function status(Request $request, string $categoria, int $evento): RedirectResponse
+    public function status(Request $request, string $categoria, int $evento, AlertasParaDoadoresService $alertas): RedirectResponse
     {
         $status = $request->validate(['status' => ['required', 'string', 'in:publicado,pausado']])['status'];
         $query = $this->evento($request, $categoria, $evento);
@@ -135,10 +142,12 @@ class HemocentroAlertaController extends Controller
             abort_unless($query->exists(), 404);
         }
 
-        return to_route('hemocentro.alertas')->with('status', $status === 'publicado' ? 'Evento publicado.' : 'Evento pausado.');
+        $alertas->sincronizar(ucfirst($categoria), $evento);
+
+        return to_route('gestao.hemocentro.alertas')->with('status', $status === 'publicado' ? 'Evento publicado.' : 'Evento pausado.');
     }
 
-    public function destroy(Request $request, string $categoria, int $evento): RedirectResponse
+    public function destroy(Request $request, string $categoria, int $evento, AlertasParaDoadoresService $alertas): RedirectResponse
     {
         $query = $this->evento($request, $categoria, $evento);
         $deletable = clone $query;
@@ -149,10 +158,12 @@ class HemocentroAlertaController extends Controller
         if ($deletable->delete() === 0) {
             abort_unless($query->exists(), 404);
 
-            return to_route('hemocentro.alertas')->withErrors(['evento' => 'Este evento possui agendamentos ou notificações vinculados e não pode ser excluído.']);
+            return to_route('gestao.hemocentro.alertas')->withErrors(['evento' => 'Este evento possui agendamentos ou notificações vinculados e não pode ser excluído.']);
         }
 
-        return to_route('hemocentro.alertas')->with('status', 'Evento excluído.');
+        $alertas->remover($evento);
+
+        return to_route('gestao.hemocentro.alertas')->with('status', 'Evento excluído.');
     }
 
     private function evento(Request $request, string $categoria, int $evento): Builder
