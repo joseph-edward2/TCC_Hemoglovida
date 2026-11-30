@@ -23,6 +23,7 @@ main {
   margin: 0 auto;
 }
 
+/* PROFILE HEAD */
 .profile-head {
   display: flex;
   align-items: center;
@@ -39,7 +40,7 @@ main {
   width: 100px;
   height: 100px;
   border-radius: 50%;
-  object-fit: fill;
+  object-fit: cover;
   border: 3px solid #fff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
 }
@@ -91,6 +92,7 @@ main {
   text-decoration: underline;
 }
 
+/* PANELS */
 .panel {
   background: #fff;
   border-radius: 14px;
@@ -135,7 +137,7 @@ main {
 
 .field input {
   height: 46px;
-  padding: 0 14px;
+  padding: 0 14px; /* só horizontal agora — a altura já é fixa */
   border: 1px solid var(--line);
   border-radius: 10px;
   font-size: 15px;
@@ -199,6 +201,7 @@ main {
   padding: 0 6px 0 14px;
 }
 
+
 .input-with-btn:has(.btn-alterar) input {
   padding: 0;
 }
@@ -223,6 +226,7 @@ main {
   background: #2E9E4F;
 }
 
+/* BOTTOM ACTIONS */
 .bottom-actions {
   display: flex;
   align-items: center;
@@ -274,6 +278,7 @@ main {
   background: var(--brand-light);
 }
 
+/* MODAL */
 .overlay {
   position: fixed;
   inset: 0;
@@ -386,6 +391,7 @@ main {
   background: var(--brand-dark);
 }
 
+/* TOAST */
 .toast {
   position: fixed;
   bottom: 26px;
@@ -409,6 +415,7 @@ main {
   transform: translateX(-50%) translateY(0);
 }
 
+/* RESPONSIVO */
 @media (max-width: 680px) {
   main {
     padding: 20px;

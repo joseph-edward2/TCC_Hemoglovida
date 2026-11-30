@@ -11,6 +11,7 @@
   gap: 24px;
 }
 
+/*--------Cartões--------*/
 
 .card{
   background-color: var(--card);
@@ -47,6 +48,15 @@
   min-height: 420px;
 }
 
+.attendance-feedback{
+  flex-basis:100%;
+  min-height:20px;
+  margin:12px 0 0;
+  color:var(--ink-soft);
+  font-size:13px;
+  line-height:1.4;
+}
+
 .card--observacoes{ padding: 14px 20px; }
 .card--observacoes .card__header{ margin-bottom: 10px; }
 .card--observacoes .alerta{ padding: 10px 12px; }
@@ -57,6 +67,7 @@
   min-height: 420px;
 }
 
+/*--------Selo de horário--------*/
 
 .badge-time{
   background-color: var(--brand-light);
@@ -67,6 +78,7 @@
   border-radius: 999px;
 }
 
+/*--------Paciente--------*/
 
 .paciente{
   display: flex;
@@ -109,6 +121,7 @@
   border-radius: 999px;
 }
 
+/*--------Stepper--------*/
 
 .stepper{
   display: flex;
@@ -177,6 +190,7 @@
   justify-content: center;
 }
 
+/*--------Alerta de observações--------*/
 
 .alerta{
   background-color: var(--brand-light);
@@ -187,6 +201,7 @@
   line-height: 1.5;
 }
 
+/*--------Agendamentos--------*/
 
 .agenda{
   list-style: none;
@@ -267,6 +282,7 @@
   color: #2e7d32;
 }
 
+/*--------Paginação da agenda--------*/
 
 .paginacao{
   display: flex;
@@ -317,35 +333,8 @@
 
 .agenda__todos:hover{ color: var(--brand); }
 
+/*--------Responsivo--------*/
 
 @media (max-width: 900px){
   .layout{ grid-template-columns: 1fr; }
-}
-
-
-.card__actions .btn:disabled{
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-
-
-.agenda__item--clicavel{
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.agenda__item--clicavel:hover,
-.agenda__item--clicavel:focus-visible{
-  background-color: #e2e0de;
-  outline: none;
-}
-
-.agenda__item--clicavel:hover .agenda__nome,
-.agenda__item--clicavel:focus-visible .agenda__nome{
-  color: var(--brand);
-}
-
-.agenda__item--atual{
-  box-shadow: inset 3px 0 0 var(--brand);
 }

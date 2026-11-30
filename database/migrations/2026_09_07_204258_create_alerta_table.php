@@ -19,16 +19,6 @@ return new class extends Migration
             $table->char('cnes_hemocentro', 7);
             $table->char('login_funcionario', 16);
 
-            $table->foreign('cnes_hemocentro')
-                ->references('cnes_hemocentro')->on('hemocentro')
-                ->onDelete('cascade')
-                ->onUpdate('cascade');
-
-            $table->foreign('login_funcionario')
-                ->references('login_funcionario')->on('funcionario')
-                ->onDelete('cascade')
-                ->onUpdate('cascade');
-
             $table->timestamps();
         });
     }

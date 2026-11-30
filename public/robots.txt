@@ -1,2 +1,7 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /usuario/
+Disallow: /api/
+Disallow: /hemocentro/
+Disallow: /hospital/
+Disallow: /up

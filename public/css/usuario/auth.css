@@ -1,4 +1,13 @@
+/* ===================================================
+   AUTH.CSS
+   Estilos compartilhados por TODAS as páginas de
+   autenticação (Login, Cadastro, Código de confirmação).
+   Cada página específica só adiciona o que for exclusivo
+   dela no próprio arquivo CSS (ex: cadastro.css cuida do
+   segmented control de gênero, que só existe lá).
+=================================================== */
 
+/* ---------- LAYOUT DE DUAS COLUNAS ---------- */
 .auth {
   display: grid;
   grid-template-columns: 0.85fr 1fr;
@@ -16,7 +25,7 @@
 
 .auth__illustration-img {
   flex: 1;
-  background-image: url("https://images.unsplash.com/photo-1615461066841-6116e61058f4?q=80&w=1200&auto=format&fit=crop");
+  background-image: url("../../assets/auth-banner.jpg");
   background-size: cover;
   background-position: center;
 }
@@ -40,6 +49,7 @@
   padding: var(--space-xl) var(--space-lg);
 }
 
+/* ---------- CARD DO FORMULÁRIO ---------- */
 .auth-card {
   background-color: var(--color-white);
   border: 1.5px solid rgba(237, 237, 237, 0.6);
@@ -74,6 +84,34 @@
   font-weight: 700;
 }
 
+.auth-card__instituicoes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+  font-size: 0.9rem;
+  color: var(--color-gray-text);
+}
+
+.auth-card__instituicoes form {
+  display: inline;
+}
+
+.auth-card__instituicoes .link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--color-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-card__instituicoes .link-button:hover {
+  text-decoration: underline;
+}
+
 .auth-card .btn-primary {
   width: 100%;
   justify-content: center;
@@ -81,6 +119,7 @@
   font-size: 1rem;
 }
 
+/* ---------- CAMPOS DE FORMULÁRIO ---------- */
 .form-group {
   margin-bottom: var(--space-md);
 }
@@ -93,6 +132,8 @@
   margin-bottom: var(--space-xs);
 }
 
+/* Usado quando o label vem acompanhado de um link ao lado
+   (ex: "Senha" + "Esqueci minha senha") */
 .form-label__row {
   display: flex;
   align-items: center;
@@ -155,6 +196,7 @@
   color: var(--color-gray-text);
 }
 
+/* Botão de mostrar/ocultar senha (comportamento em js/password-toggle.js) */
 .form-toggle-visibility {
   position: absolute;
   right: 0.9rem;
@@ -170,6 +212,7 @@
   color: var(--color-gray-text);
 }
 
+/* ---------- RESPONSIVO ---------- */
 @media (max-width: 900px) {
   .auth {
     grid-template-columns: 1fr;
@@ -178,4 +221,39 @@
   .auth__illustration {
     min-height: 260px;
   }
+}
+
+/* ---------- ERROS INLINE (componente único) ---------- */
+.form-error {
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  margin-top: 0.35rem;
+}
+
+.form-error[hidden] {
+  display: none;
+}
+
+.form-input--invalid,
+.form-input.form-input--invalid,
+.form-select.form-input--invalid,
+.segmented.form-input--invalid,
+.form-terms.form-input--invalid,
+.code-input.form-input--invalid {
+  border: 1px solid var(--color-accent);
+}
+
+.form-success {
+  background-color: var(--color-success-bg);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-sm);
+  color: var(--color-success);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: var(--space-md);
+  padding: 0.75rem 1rem;
+}
+
+.form-success[hidden] {
+  display: none;
 }

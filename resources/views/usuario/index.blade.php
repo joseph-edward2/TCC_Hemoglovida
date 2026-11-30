@@ -1,21 +1,23 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hemoglovida — Seu sangue salva vidas</title>
 
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Inter local -->
+  <link rel="stylesheet" href="@assetv('assets/vendor/css/inter.css')" />
 
-  <!-- Ícones: biblioteca Phosphor (única fonte de ícones usada no projeto) -->
-  <script src="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2"></script>
+  <!-- Phosphor Icons -->
+  <link rel="stylesheet" href="@assetv('assets/vendor/css/phosphor.css')" />
 
-  <link rel="stylesheet" href="{{ asset('css/usuario/variables.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/base.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/components.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/usuario/home.css') }}" />
+  <!-- Leaflet.js -->
+  <link rel="stylesheet" href="@assetv('assets/vendor/leaflet/leaflet.css')" />
+
+  <link rel="stylesheet" href="@assetv('css/usuario/variables.css')" />
+  <link rel="stylesheet" href="@assetv('css/usuario/base.css')" />
+  <link rel="stylesheet" href="@assetv('css/usuario/components.css')" />
+  <link rel="stylesheet" href="@assetv('css/usuario/home.css')" />
 </head>
 <body>
 
@@ -26,7 +28,9 @@
 
     <!-- ===================== HERO ===================== -->
     <section class="hero">
-      <div class="hero__bg"></div>
+      <div class="hero__bg">
+        <img src="@assetv('assets/auth-banner.jpg')" alt="Profissional realizando uma doação de sangue" />
+      </div>
       <div class="hero__overlay"></div>
 
       <div class="container">
@@ -185,11 +189,11 @@
       </div>
     </section>
 
-    <!-- ===================== CARROSSEL "VOCÊ SABIA?" ===================== -->
+    <!-- ===================== CARROSSEL "VOC? SABIA" ===================== -->
     <section class="info-banner">
       <div class="info-carousel">
         <div class="info-carousel__decoration"></div>
-        <h2 class="info-carousel__title">Você sabia?</h2>
+        <h2 class="info-carousel__title">Você sabia</h2>
 
         <div class="info-carousel__viewport">
           <div class="info-carousel__track">
@@ -212,7 +216,7 @@
               </span>
               <h3 class="info-card__title">Quem pode doar</h3>
               <p class="info-card__text">
-                É preciso ter entre 16 e 69 anos (menores de 18 precisam de
+                ? preciso ter entre 16 e 69 anos (menores de 18 precisam de
                 consentimento do responsável), pesar no mínimo 50 kg, estar
                 bem alimentado e ter dormido pelo menos 6 horas nas últimas
                 24 horas.
@@ -288,9 +292,11 @@
   <!-- O footer é injetado aqui via JS (js/usuario/components.js) -->
   <div id="footer-placeholder"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="{{ asset('js/usuario/components.js') }}"></script>
-  <script src="{{ asset('js/usuario/carousel.js') }}"></script>
-  <script src="{{ asset('js/usuario/home.js') }}"></script>
+  <script src="@assetv('assets/vendor/leaflet/leaflet.js')"></script>
+  <script src="@assetv('js/usuario/components.js')"></script>
+  <script src="@assetv('js/usuario/layout-doador.js')"></script>
+  <script src="@assetv('js/usuario/carousel.js')"></script>
+  <script src="@assetv('js/usuario/home.js')"></script>
 </body>
 </html>
+

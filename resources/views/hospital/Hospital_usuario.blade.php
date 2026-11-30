@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hemoglovida — Minha Conta</title>
-  <link rel="stylesheet" href="{{ asset('css/hospital/base.css') }}">
-  <link rel="stylesheet" href="{{ asset('css/hospital/pedidos.css') }}">
+<link rel="stylesheet" href="{{ asset('css/hospital/base.css') }}">
+<link rel="stylesheet" href="{{ asset('css/hospital/usuario.css') }}">
 
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 </head>
@@ -19,16 +19,19 @@
       </div>
 
       <nav>
-        <a href="Hospital_estoque.blade.php">Estoque</a>
-        <a href="Hospital_pedidos.blade.php">Pedidos</a>
+        <a href="{{ route('hospital.estoque') }}">Estoque</a>
+        <a href="{{ route('hospital.pedidos') }}">Pedidos</a>
+        @can('gerenciar-funcionarios', 'hospital')
+          <a href="{{ route('hospital.funcionarios') }}">Funcionários</a>
+        @endcan
       </nav>
     </div>
 
     <div class="user">
-      Bem-vindo, Renato Gonçalves
-      <a href="Hospital_usuario.blade.php">
+      Bem-vindo, {{ $nomeExibido() }}
+      <a href="{{ route('hospital.usuario') }}">
       <div class="avatar">
-        <img src="../../assets/avatar.jpg" alt="Foto de perfil">
+        <img src="{{ $fotoPerfil() }}" alt="Foto de perfil">
       </div>
       </a>
     </div>
@@ -37,12 +40,12 @@
 <main>
   <div class="profile-head">
     <div class="profile-photo">
-      <img src="../../assets/avatar.jpg" alt="Foto de perfil" id="profileImg">
+      <img src="{{ $fotoPerfil() }}" alt="Foto de perfil" id="profileImg">
       <button class="photo-edit" id="photoEditBtn"><i class="ph ph-camera"></i></button>
     </div>
     <div>
       <h1>Minha Conta</h1>
-      <p class="profile-name">Renato Gonçalves</p>
+      <p class="profile-name">{{ $nomeExibido() }}</p>
       <a href="#" class="edit-photo-link" id="editPhotoLink">Editar Foto</a>
     </div>
   </div>
@@ -53,7 +56,7 @@
 
       <div class="field">
         <label>Nome Completo</label>
-        <input type="text" id="fullName" value="Renato Gonçalves" disabled>
+        <input type="text" id="fullName" value="{{ $nomeExibido() }}" disabled>
      </div>
 
       <div class="field">
@@ -71,8 +74,8 @@
             <span class="ic">
                 <i class="ph ph-envelope-simple"></i>
             </span>
-            <!-- o problema estava aqui, o disabled com value dado e usado em sites de phising dai a ia da microsoft acha que e virus, so foi tirar o disabled que parou  -->
-            <input type="email" id="emailField" value="renatao@email.com"  > 
+            {{-- O disabled gerava falso positivo de phishing; manter o campo editável. --}}
+            <input type="email" id="emailField" value="renatao@email.com"  >
             <button class="btn-alterar" data-target="emailField">
                 Alterar
             </button>
@@ -109,11 +112,11 @@
 
   <div class="bottom-actions">
     <button class="btn-solid" id="saveBtn">Salvar Alterações</button>
-    <button class="btn-solid" id="cadastrofun">Cadastro Funcionário</button>
 
-    <button class="btn-outline-danger" id="deleteAccountBtn">
-      <i class="ph ph-prohibit"></i> Encerrar Conta
-    </button>
+    <form method="POST" action="{{ route('hospital.logout') }}">
+      @csrf
+      <button type="submit" class="btn-logout"><i class="ph ph-sign-out" aria-hidden="true"></i> Sair</button>
+    </form>
 
   </div>
 </main>
@@ -138,27 +141,10 @@
   </div>
 </div>
 
-<div class="overlay" id="deleteOverlay">
-  <div class="modal">
-    <button class="close" id="deleteClose"><i class="ph ph-x"></i></button>
-
-    <div class="modal-icon"><i class="ph ph-warning"></i></div>
-    <h2>Encerrar Conta</h2>
-    <p class="modal-text">Essa ação é permanente e removerá seu acesso ao painel do hemocentro. Tem certeza que deseja continuar?</p>
-
-    <div class="modal-actions">
-      <button class="btn-danger" id="cancelDelete">Cancelar</button>
-      <button class="btn-outline-danger" id="confirmDelete">Encerrar conta</button>
-    </div>
-
-  </div>
-
-</div>
-
 <div class="toast" id="toast"></div>
 
-  <script src="{{ asset('js/hospital/base.js') }}"></script>
-  <script src="{{ asset('js/hospital/usuario.js') }}"></script>
+<script src="{{ asset('js/hospital/base.js') }}"></script>
+<script src="{{ asset('js/hospital/usuario.js') }}"></script>
 
 </body>
 

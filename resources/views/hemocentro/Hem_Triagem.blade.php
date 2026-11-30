@@ -5,32 +5,36 @@
   <title>Hemoglovida | Triagem de Bolsas</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!--Importação da biblioteca de ícones "phosphor"-->
+  <link rel="stylesheet" href="{{ asset('assets/vendor/css/phosphor.css') }}" />
   <link rel="stylesheet" href="{{ asset('css/hemocentro/triagem.css') }}">
   <link rel="stylesheet" href="{{ asset('css/hemocentro/style.css') }}">
 </head>
 <body>
 
 <header>
+  <!--Título e logo-->
   <div class="header-left">
     <div class="logo">
       <img src="{{ asset('assets/logo.png') }}" alt="Logo Hemoglovida" class="logo-icon">
       Hemoglovida
     </div>
 
+    <!--Links da navbar-->
     <nav>
-      <a href="Hem_Tela_Inicial.blade.php">Visão Geral</a>
-      <a href="Hem_Atendimento.blade.php">Atendimento</a>
-      <a href="Hem_Estoque.blade.php" class="active">Estoque</a>
-      <a href="Hem_Agendamento.blade.php">Agendamentos</a>
-      <a href="Hem_Pedidos.blade.php">Pedidos</a>
-      <a href="Hem_Alertas.blade.php">Alertas</a>
+      <a href="Hem_Tela_Inicial.html">Visão Geral</a>
+      <a href="Hem_Atendimento.html">Atendimento</a>
+      <a href="Hem_Estoque.html" class="active">Estoque</a>
+      <a href="Hem_Agendamento.html">Agendamentos</a>
+      <a href="Hem_Pedidos.html">Pedidos</a>
+      <a href="Hem_Alertas.html">Alertas</a>
     </nav>
   </div>
 
+  <!--Ícone de usuário-->
     <div class="user">
      <span>Bem-vindo, Dr. Walter White</span>
-      <a href="Hem_Usuario.blade.php">
+      <a href="Hem_Usuario.html">
       <div class="avatar">
         <img src="{{ asset('assets/WalterWhite.png') }}" alt="Foto do usuário">
       </div>
@@ -40,6 +44,7 @@
 
 <main class="dashboard">
 
+  <!--Busca e filtro-->
   <div class="search-bar-row">
     <div class="search-box">
       <i class="ph ph-magnifying-glass"></i>
@@ -48,6 +53,7 @@
     <button class="btn-filter"><i class="ph ph-funnel"></i> Filtrar</button>
   </div>
 
+  <!--Lista de triagem-->
   <div class="triage-list">
 
     <div class="triage-row">
@@ -66,6 +72,7 @@
       </div>
       <div class="triage-action">
         <button class="release-btn is-disabled" disabled><i class="ph ph-check-circle"></i> Liberar para Estoque</button>
+        <button class="reject-btn is-disabled" disabled><i class="ph ph-x-circle"></i> Reprovar bolsa</button>
       </div>
     </div>
 
@@ -85,6 +92,7 @@
       </div>
       <div class="triage-action">
         <button class="release-btn is-enabled"><i class="ph ph-check-circle"></i> Liberar para Estoque</button>
+        <button class="reject-btn is-enabled"><i class="ph ph-x-circle"></i> Reprovar bolsa</button>
       </div>
     </div>
 
@@ -104,6 +112,7 @@
       </div>
       <div class="triage-action">
         <button class="release-btn is-disabled" disabled><i class="ph ph-check-circle"></i> Liberar para Estoque</button>
+        <button class="reject-btn is-disabled" disabled><i class="ph ph-x-circle"></i> Reprovar bolsa</button>
       </div>
     </div>
 
@@ -123,6 +132,7 @@
       </div>
       <div class="triage-action">
         <button class="release-btn is-enabled"><i class="ph ph-check-circle"></i> Liberar para Estoque</button>
+        <button class="reject-btn is-enabled"><i class="ph ph-x-circle"></i> Reprovar bolsa</button>
       </div>
     </div>
 
@@ -142,6 +152,7 @@
       </div>
       <div class="triage-action">
         <button class="release-btn is-disabled" disabled><i class="ph ph-check-circle"></i> Liberar para Estoque</button>
+        <button class="reject-btn is-disabled" disabled><i class="ph ph-x-circle"></i> Reprovar bolsa</button>
       </div>
     </div>
 
@@ -149,6 +160,6 @@
 
 </main>
 
-<script src="{{ asset('css/hemocentro/triagem.css') }}"></script>
+<script src="{{ asset('js/hemocentro/triagem.js') }}"></script>
 </body>
 </html>

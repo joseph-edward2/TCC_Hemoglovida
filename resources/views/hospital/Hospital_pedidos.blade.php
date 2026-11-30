@@ -8,7 +8,7 @@
 
   <link rel="stylesheet" href="{{ asset('css/hospital/base.css') }}">
   <link rel="stylesheet" href="{{ asset('css/hospital/pedidos.css') }}">
-  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+  <link rel="stylesheet" href="{{ asset('assets/vendor/css/phosphor.css') }}" />
 </head>
 <body>
 
@@ -25,15 +25,15 @@
 
       <!--Links da navbar-->
       <nav>
-        <a href="Hospital_estoque.blade.php">Estoque</a>
-        <a href="Hospital_pedidos.blade.php" class="active">Pedidos</a>
+        <a href="Hospital_estoque.html">Estoque</a>
+        <a href="Hospital_pedidos.html" class="active">Pedidos</a>
       </nav>
     </div>
 
     <!--Ícone de usuário-->
     <div class="user">
       Bem-vindo, Renato Gonçalves
-      <a href="Hospital_usuario.blade.php">
+      <a href="{{ route('gestao.hospital.usuario') }}">
       <div class="avatar">
         <img src="{{ asset('assets/avatar.jpg') }}" alt="Foto de perfil">
       </div>
@@ -91,7 +91,7 @@
       <div class="request-card" id="formNovaRequisicao">
         <h2 class="request-card__title">Solicitar Bolsas</h2>
 
-        <form id="formRequisicao">
+        <form id="formRequisicao" data-url="{{ route('gestao.hospital.pedidos') }}">
 
           <!-- Tipo sanguíneo -->
           <div class="form-section">

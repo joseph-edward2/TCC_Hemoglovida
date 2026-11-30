@@ -39,6 +39,7 @@
     text-decoration: none;
   }
   
+  /*--------Header--------*/
 
   header{
     background: var(--brand);
@@ -81,6 +82,7 @@
   font-size: 22px;
 }
 
+/*Força o tamanho da imagem da logo*/
 .logo img, .logo-icon {
   width: 28px;
   height: 28px;
@@ -88,23 +90,26 @@
   flex-shrink: 0;
 }
 
+/*Ícone do usuário*/
 .avatar {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  overflow: hidden;
-  flex-shrink: 0;
+  overflow: hidden; /* Corta a imagem no formato do círculo */
+  flex-shrink: 0;   /* Impede que o Flexbox estique a div */
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+/*Força a foto de perfil a caber exata dentro dos 42px da div*/
 .avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+/*--------Layout--------*/
 
 .dashboard{
   margin: 0 auto;
@@ -140,6 +145,7 @@
   gap:12px;
 }
 
+/*--------Buttons--------*/
 
 .btn{
   display:inline-flex;
@@ -169,6 +175,7 @@
 }
 .btn-primary:hover{ background:var(--brand-dark); }
 
+/*--------Section headers--------*/
 
 .section-header{
   display:flex;
@@ -196,6 +203,7 @@
 }
 .section-link:hover{ text-decoration:underline; }
 
+/*--------Stat cards--------*/
 
 .stats-grid{
   display:grid;
@@ -278,6 +286,7 @@
   line-height:1.4;
 }
 
+/*--------Blood type grid--------*/
 
 .blood-grid{
   display:grid;
@@ -348,6 +357,7 @@
 
 .blood-card.is-critical .blood-level{ color:var(--brand); }
 
+/*--------Panels (alerts / orders)--------*/
 
 .panels-grid{
   display:grid;
@@ -378,6 +388,7 @@
   line-height:1.25;
 }
 
+/*--------Alert list--------*/
 
 .alert-list{
   display:flex;
@@ -441,6 +452,7 @@
 .alert-status.is-ativo{ color:var(--brand); }
 .alert-status.is-encerrado{ color:var(--ink-soft); }
 
+/*--------Orders table--------*/
 
 .table{
   width:100%;
@@ -503,6 +515,7 @@
   color:var(--success);
 }
 
+/*--------Chart panel--------*/
 
 .chart-panel{
   background:var(--card);
@@ -558,6 +571,11 @@
   padding:0 6px 0;
 }
 
+.chart-panel{ position:relative; }
+.chart-scale{ position:absolute; left:8px; top:94px; bottom:39px; display:flex; flex-direction:column; justify-content:space-between; color:var(--ink-soft); font-size:10px; }
+.chart-panel .bar-chart{ margin-left:28px; background:repeating-linear-gradient(to top, transparent 0, transparent 46px, var(--line) 47px); }
+.bar-value{ margin-bottom:5px; color:var(--ink-soft); font-size:11px; font-weight:700; }
+
 .bar-col{
   flex:1;
   display:flex;
@@ -590,6 +608,7 @@
   text-transform:uppercase;
 }
 
+/*--------Responsive--------*/
 
 @media (max-width: 1080px){
   .stats-grid{ grid-template-columns:repeat(2, 1fr); }

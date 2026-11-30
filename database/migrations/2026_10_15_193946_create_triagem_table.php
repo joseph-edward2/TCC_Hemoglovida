@@ -17,11 +17,9 @@ return new class extends Migration
             $table->datetime('data_hora_triagem');
             $table->string('observacao_triagem', 255);
             $table->timestamps();
-            
-            $table->foreignId('login_funcionario')->constrained('funcionario')->onDelete('cascade')->onUpdate('cascade');
-            $table->foreignId('id_doacao')->constrained('doacao')->onDelete('cascade')->onUpdate('cascade');
 
-            
+            $table->foreignId('login_funcionario');
+            $table->foreignId('id_doacao')->constrained('doacao')->onDelete('cascade')->onUpdate('cascade');
         });
     }
 
