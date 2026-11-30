@@ -103,7 +103,7 @@
       const botao = evento.target.closest('#logout-link');
       if (!botao) return;
       evento.preventDefault();
-      try { await ApiDoador.requisicao('/logout', { method: 'POST' }); }
+      try { await ApiDoador.request('/logout', { metodo: 'POST' }); }
       finally { window.location.href = '/usuario/login.html'; }
     });
   }

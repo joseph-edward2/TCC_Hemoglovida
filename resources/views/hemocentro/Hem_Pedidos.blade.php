@@ -16,7 +16,7 @@
   <!--Título e logo-->
   <div class="header-left">
     <div class="logo">
-      <img src="../../logo.png" alt="Logo Hemoglovida" class="logo-icon">
+      <img src="{{ asset('assets/logo.png') }}" alt="Logo Hemoglovida" class="logo-icon">
       Hemoglovida
     </div>
 

@@ -2,6 +2,7 @@
 
 use App\Models\Funcionario;
 use App\Models\Gestao\Hemocentro;
+use App\Models\Hospital;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -88,9 +89,20 @@ test('mostra os indicadores apenas do hemocentro autenticado', function (string 
             '1 <span>solicitações</span>',
             '<span class="blood-type">O+</span>',
             '<div class="blood-count">42</div>',
+            '<span class="blood-level">Nível 42%</span>',
             '<span class="blood-type">A+</span>',
             '<div class="blood-count">0</div>',
+            '<span class="blood-level">Nível 0%</span>',
         ], false)
+        ->assertDontSeeText('Nível ilustrativo')
+        ->assertViewHas('stockLevels', function (array $stockLevels): bool {
+            return $stockLevels['O+']['quantity'] === 42
+                && $stockLevels['O+']['percentage'] === 42
+                && $stockLevels['O+']['isCritical'] === false
+                && $stockLevels['A+']['quantity'] === 0
+                && $stockLevels['A+']['percentage'] === 0
+                && $stockLevels['A+']['isCritical'] === true;
+        })
         ->assertSeeTextInOrder(['Campanha programada', '23/11/2026 23:00', 'Programado', 'Campanha anterior', 'Data passada'])
         ->assertSeeTextInOrder(['Hospital de teste', 'Pedido mais recente', '23/11/2026 21:00', 'Pendente', 'Pedido anterior', 'Enviado'])
         ->assertDontSeeText('Campanha de outro hemocentro')
@@ -102,6 +114,15 @@ test('mostra os indicadores apenas do hemocentro autenticado', function (string 
             'datetime="2026-11-21"', 'datetime="2026-11-22"', 'datetime="2026-11-23"',
         ], false);
 })->with(['hemocentro', 'funcionario']);
+
+test('devolve 403 para sessão antiga de funcionário de hospital no painel do hemocentro', function () {
+    $hospital = Hospital::factory()->create();
+    $funcionario = Funcionario::factory()->paraHospital($hospital)->create();
+
+    $this->actingAs($funcionario, 'funcionario')
+        ->get(route('gestao.hemocentro.inicio'))
+        ->assertForbidden();
+});
 
 test('mostra zero nos indicadores de um hemocentro sem registros', function () {
     $hemocentro = Hemocentro::factory()->create();
@@ -117,4 +138,67 @@ test('mostra zero nos indicadores de um hemocentro sem registros', function () {
         ], false)
         ->assertSeeText('Nenhum evento cadastrado.')
         ->assertSeeText('Nenhum pedido cadastrado.');
+});
+
+test('calcula o nível pela meta de cada tipo e usa 20% como limite de crítico', function () {
+    $hemocentro = Hemocentro::factory()->create();
+    $bag = [
+        'cnes_hem' => $hemocentro->cnes_hem,
+        'disponibilidade_bolsa' => 'disponivel',
+        'data_venc_bolsa' => '2026-12-31',
+    ];
+
+    DB::table('bolsa_sangue')->insert([
+        $bag + ['isbt' => 'ISBT-1', 'tipo_bolsa' => 'O-', 'quant_bolsa' => 16],
+        $bag + ['isbt' => 'ISBT-2', 'tipo_bolsa' => 'AB+', 'quant_bolsa' => 7],
+    ]);
+
+    $this->actingAs($hemocentro, 'hemocentro')
+        ->get(route('gestao.hemocentro.inicio'))
+        ->assertOk()
+        ->assertViewHas('stockLevels', function (array $stockLevels): bool {
+            return $stockLevels['O-']['percentage'] === 20
+                && $stockLevels['O-']['isCritical'] === false
+                && $stockLevels['AB+']['percentage'] === 18
+                && $stockLevels['AB+']['isCritical'] === true;
+        })
+        ->assertSeeInOrder([
+            '<span class="blood-type">O-</span>',
+            '<div class="blood-count">16</div>',
+            '<span class="blood-level">Nível 20%</span>',
+            '<span class="blood-type">AB+</span>',
+            '<div class="blood-count">7</div>',
+            '<span class="blood-level">Nível 18%</span>',
+        ], false);
+});
+
+test('painel conta apenas bolsas disponíveis e não vencidas', function () {
+    $this->travelTo(Carbon::parse('2026-11-24 01:30:00', 'UTC'));
+
+    $hemocentro = Hemocentro::factory()->create();
+    $hospital = Hospital::factory()->create();
+    $bag = [
+        'cnes_hem' => $hemocentro->cnes_hem,
+        'tipo_bolsa' => 'O+',
+        'data_venc_bolsa' => '2026-12-31',
+        'disponibilidade_bolsa' => 'disponivel',
+        'cnpj_hosp' => null,
+    ];
+
+    DB::table('bolsa_sangue')->insert([
+        ['isbt' => 'VALIDA', 'quant_bolsa' => 5] + $bag,
+        ['isbt' => 'RECUSADA', 'quant_bolsa' => 90, 'disponibilidade_bolsa' => 'recusada'] + $bag,
+        ['isbt' => 'VENCIDA', 'quant_bolsa' => 40, 'data_venc_bolsa' => '2026-11-22'] + $bag,
+        array_merge($bag, ['isbt' => 'NO-HOSPITAL', 'quant_bolsa' => 90, 'cnpj_hosp' => $hospital->cnpj_hosp]),
+    ]);
+
+    $this->actingAs($hemocentro, 'hemocentro')
+        ->get(route('gestao.hemocentro.inicio'))
+        ->assertOk()
+        ->assertSeeInOrder([
+            '5 <span>bolsas</span>',
+            '<span class="blood-type">O+</span>',
+            '<div class="blood-count">5</div>',
+        ], false)
+        ->assertViewHas('stockLevels', fn (array $stockLevels): bool => $stockLevels['O+']['quantity'] === 5);
 });

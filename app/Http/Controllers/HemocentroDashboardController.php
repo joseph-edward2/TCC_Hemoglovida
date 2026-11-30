@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatusBolsa;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -14,20 +16,41 @@ class HemocentroDashboardController extends Controller
      */
     public function __invoke(Request $request): View
     {
-        $cnes = $request->user()->cnes_hem;
+        $cnes = Auth::guard('hemocentro')->user()?->cnes_hem
+            ?? Auth::guard('funcionario')->user()?->cnes_hem;
+
+        if (! filled($cnes)) {
+            abort(403);
+        }
+
         $consultedAt = now('America/Sao_Paulo')->toImmutable();
         $today = $consultedAt->startOfDay();
         $publishedEvents = DB::table('evento')->where('cnes_hem', $cnes)->where('status_evento', 'publicado');
         $stockByType = DB::table('bolsa_sangue')
             ->where('cnes_hem', $cnes)
+            ->whereNull('cnpj_hosp')
+            ->where('disponibilidade_bolsa', StatusBolsa::Disponivel->value)
+            ->where('data_venc_bolsa', '>=', $consultedAt->toDateString())
             ->selectRaw('UPPER(TRIM(tipo_bolsa)) AS blood_type, SUM(quant_bolsa) AS total')
             ->groupBy('blood_type')
             ->pluck('total', 'blood_type');
+
+        /** @var array<string, array{quantity: int, percentage: int, isCritical: bool}> $stockLevels */
+        $stockLevels = [];
+        foreach (HemocentroEstoqueController::STOCK_TARGETS as $bloodType => $target) {
+            $quantity = (int) $stockByType->get($bloodType, 0);
+            $stockLevels[$bloodType] = [
+                'quantity' => $quantity,
+                'percentage' => (int) round($quantity * 100 / $target),
+                'isCritical' => $quantity * 100 < $target * HemocentroEstoqueController::CRITICAL_STOCK_PERCENTAGE,
+            ];
+        }
 
         return view('gestao.hemocentro.Hem_Tela_Inicial', [
             'consultedAt' => $consultedAt,
             'stockTotal' => $stockByType->sum(),
             'stockByType' => $stockByType,
+            'stockLevels' => $stockLevels,
             'appointmentsToday' => DB::table('agendamento')
                 ->where('cnes_hem', $cnes)
                 ->where('status_agendamento', '<>', 'cancelado')

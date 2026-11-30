@@ -118,6 +118,7 @@ class HospitalDemoSeeder extends Seeder
             [$status, $urgencia, $quantidade, $tipo, $cnes, $dias, $entrega] = $especificacao;
             $idPed = 9001 + $indice;
             $marcador = sprintf('[DEMO-%02d]', $indice + 1);
+            $dataPedido = now()->subDays($dias);
             $pedido = new Pedido;
             $pedido->id_ped = $idPed;
             $pedido->fill([
@@ -125,7 +126,7 @@ class HospitalDemoSeeder extends Seeder
                 'cnes_hem' => $cnes,
                 'cod_reg_fun' => $responsavel->cod_reg_fun,
                 'desc_ped' => $marcador.' Paciente / '.$this->setores()[$indice % 8],
-                'data_hora_ped' => now()->subDays($dias),
+                'data_hora_ped' => $dataPedido,
                 'status_ped' => $status,
                 'quant_ped' => $quantidade,
                 'url_requisicao_transfusao_ped' => 'requisicoes/'.self::HOSPITAL.'/'.$idPed.'.pdf',
@@ -135,7 +136,9 @@ class HospitalDemoSeeder extends Seeder
                     ? now()->subHours(2)
                     : null,
                 'data_hora_entrega_ped' => $status === StatusPedido::Entregue->value
-                    ? ($entrega === 'antigo' ? now()->subDays(2) : now()->setTime(8 + $indice - 8, 0))
+                    ? ($entrega === 'antigo'
+                        ? $dataPedido->copy()->addDay()
+                        : max($dataPedido, $dataPedido->copy()->setTime(8 + $indice - 8, 0)))
                     : null,
             ]);
             $pedido->save();

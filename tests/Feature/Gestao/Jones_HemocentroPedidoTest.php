@@ -200,6 +200,35 @@ test('exige login para consultar e alterar os pedidos', function () {
     $this->patch(route('gestao.hemocentro.pedidos.status', 1), ['status' => 'recusado'])->assertRedirectToRoute('gestao.hemocentro.login');
 });
 
+test('a separação não oferece bolsas que já pertencem a um hospital', function () {
+    $responsavel = Funcionario::factory()->create();
+    $pedido = jonesCriarPedidoHospitalar($responsavel, ['tipo_sanguineo_ped' => 'O-']);
+    $bag = [
+        'cnes_hem' => $responsavel->cnes_hem,
+        'tipo_bolsa' => 'O-',
+        'disponibilidade_bolsa' => 'disponivel',
+        'data_venc_bolsa' => '2026-12-31',
+        'quant_bolsa' => 2,
+        'cnpj_hosp' => null,
+    ];
+
+    DB::table('bolsa_sangue')->insert([
+        ['isbt' => 'NO-HEMOCENTRO'] + $bag,
+        array_merge($bag, ['isbt' => 'NO-HOSPITAL', 'cnpj_hosp' => '00000000000001']),
+    ]);
+
+    $this->actingAs($responsavel, 'funcionario')
+        ->get(route('gestao.hemocentro.pedidos.bolsas', $pedido))
+        ->assertOk()
+        ->assertSeeText('ISBT NO-HEMOCENTRO')
+        ->assertDontSeeText('NO-HOSPITAL');
+
+    $this->patch(route('gestao.hemocentro.pedidos.status', $pedido), [
+        'status' => 'em_separacao',
+        'bolsas' => ['NO-HOSPITAL' => 1],
+    ])->assertSessionHasErrors('bolsas');
+});
+
 function jonesCriarPedidoHospitalar(Funcionario $funcionario, array $dados = []): int
 {
     $cnpj = '00000000000001';

@@ -5,19 +5,9 @@ const btnImprimir = document.getElementById('btnImprimir');
 
 
 if (btnRequisicao) {
-  btnRequisicao.addEventListener('click', async function () {
-    const restaurar = iniciarCarregamento(btnRequisicao, 'Enviando…');
-
-    try {
-      await enviarParaAPI('https://api.exemplo.com/estoque/requisicao', {
-        origem: 'Hospital Santa Casa SP'
-      });
-
-      alert('Requisição enviada com sucesso!');
-    } catch (erro) {
-      alert(erro.message);
-    } finally {
-      restaurar();
+  btnRequisicao.addEventListener('click', function () {
+    if (btnRequisicao.dataset.url) {
+      window.location.assign(btnRequisicao.dataset.url);
     }
   });
 }
@@ -153,21 +143,10 @@ modalOverlay.addEventListener('click', function (e) {
 });
 
 
-document.getElementById('btnConfirmarInventario').addEventListener('click', async function () {
-  const restaurar = iniciarCarregamento(this, 'Salvando…');
+document.getElementById('btnConfirmarInventario').addEventListener('click', function () {
+  const botaoConfirmar = document.getElementById('btnConfirmarInventario');
 
-  try {
-
-    await enviarParaAPI('https://api.exemplo.com/estoque/' + selectBolsa.value, {
-      status: document.getElementById('statusBolsa').value,
-      pacienteDestino: document.getElementById('pacienteDestino').value
-    });
-
-    alert('Alterações confirmadas com sucesso!');
-    modalOverlay.classList.remove('show');
-  } catch (erro) {
-    alert(erro.message);
-  } finally {
-    restaurar();
+  if (botaoConfirmar.dataset.url) {
+    window.location.assign(botaoConfirmar.dataset.url);
   }
 });

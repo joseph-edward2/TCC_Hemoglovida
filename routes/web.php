@@ -16,6 +16,7 @@ use App\Http\Controllers\HospitalPedidoController;
 use App\Http\Controllers\HospitalSessionController;
 use App\Http\Controllers\TrocarInstituicaoController;
 use App\Http\Middleware\GaranteHospitalNaSessao;
+use App\Http\Middleware\LimpaSessaoInstituicaoIncorreta;
 use App\Models\BolsaSangue;
 use App\Models\Hospital;
 use App\Models\Pedido;
@@ -80,7 +81,7 @@ Route::bind('pedido', function (string $value) {
 });
 
 Route::prefix('hemocentro')->name('gestao.hemocentro.')->group(function (): void {
-    Route::middleware('guest:hemocentro,funcionario')->group(function (): void {
+    Route::middleware([LimpaSessaoInstituicaoIncorreta::class.':hemocentro', 'guest:hemocentro,funcionario'])->group(function (): void {
         Route::view('/Hem_Login.blade.php', 'gestao.hemocentro.Hem_Login')->name('login');
         Route::post('/Hem_Login.blade.php', [HemocentroSessionController::class, 'store'])
             ->middleware('throttle:10,1,hemocentro-login')
@@ -159,7 +160,7 @@ Route::prefix('hemocentro')->name('gestao.hemocentro.')->group(function (): void
 });
 
 Route::prefix('hospital')->name('gestao.hospital.')->group(function (): void {
-    Route::middleware('guest:hospital,funcionario')->group(function (): void {
+    Route::middleware([LimpaSessaoInstituicaoIncorreta::class.':hospital', 'guest:hospital,funcionario'])->group(function (): void {
         Route::view('/Hospital_Login.blade.php', 'gestao.hospital.Hospital_Login')->name('login');
         Route::post('/Hospital_Login.blade.php', [HospitalSessionController::class, 'store'])
             ->middleware('throttle:10,1,hospital-login')

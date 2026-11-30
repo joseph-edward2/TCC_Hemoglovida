@@ -49,9 +49,6 @@
     <div>
       <h1>Gestão de Estoque</h1>
     </div>
-    <div class="page-actions">
-      <button class="btn btn-primary"><i class="ph ph-plus-square"></i> Registrar Entrada</button>
-    </div>
   </div>
 
   <!--Banner de alerta-->

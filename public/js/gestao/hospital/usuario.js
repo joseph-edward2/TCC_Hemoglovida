@@ -70,7 +70,7 @@ document.getElementById('saveBtn').addEventListener('click', ()=>{
 });
 
 document.getElementById('cadastrofun').addEventListener('click', () => {
-  window.location.href = 'Hemocentro_cadastro_funcionario.blade.php';
+  window.location.href = '/hospital/Hemocentro_cadastro_funcionario.html';
 });
 
 const deleteOverlay = document.getElementById('deleteOverlay');

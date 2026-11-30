@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <title>Hemoglovida | Hemocentro</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="{{ asset('css/gestao/hemocentro/style.css') }}">
-  <link rel="stylesheet" href="{{ asset('css/gestao/hemocentro/login.css') }}">
+<link rel="stylesheet" href="{{ asset('css/gestao/hospital/base_jose.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/gestao/hospital/login_jose.css') }}">
 
 </head>
 <body>
@@ -31,7 +31,7 @@
       <h2 class="hero__subtitle">Hemocentro</h2>
     </section>
 
-    <section class="login-card">
+    <section class="card">
       <form id="loginForm" method="POST" action="{{ route('gestao.hemocentro.login.store') }}" novalidate>
         @csrf
         <div class="field">
@@ -66,7 +66,7 @@
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary">Entrar</button>
+        <button type="submit" class="btn">Entrar</button>
       </form>
 
       <p class="msg{{ $errors->any() ? ' msg--error' : '' }}" id="msg" role="alert" @if (! $errors->any()) hidden @endif>{{ $errors->first() }}</p>

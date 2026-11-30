@@ -54,7 +54,13 @@ test('persiste o laudo e a decisão do funcionário e atualiza a triagem e o inv
 
     $this->assertDatabaseHas('bolsa_sangue', ['isbt' => 'ISBT-1', 'disponibilidade_bolsa' => $status]);
     $this->get(route('gestao.hemocentro.triagem'))->assertOk()->assertSeeText('Nenhuma bolsa em análise.')->assertDontSeeHtml('<div class="triage-code">ISBT-1</div>');
-    $this->get(route('gestao.hemocentro.estoque'))->assertOk()->assertSeeInOrder(['ISBT-1', $label]);
+    $estoque = $this->get(route('gestao.hemocentro.estoque'))->assertOk();
+
+    if ($status === 'disponivel') {
+        $estoque->assertSeeInOrder(['ISBT-1', $label]);
+    } else {
+        $estoque->assertDontSeeText('ISBT-1');
+    }
 })->with([['disponivel', 'Disponível'], ['recusada', 'Recusada']]);
 
 test('rejeita laudos inválidos sem habilitar decisões', function () {

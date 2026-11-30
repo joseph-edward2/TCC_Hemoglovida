@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hemoglovida | Hemocentro</title>
+  <title>Hemoglovida | Hospital</title>
   <link rel="stylesheet" href="{{ asset('css/hospital/base.css') }}">
   <link rel="stylesheet" href="{{ asset('css/hospital/login.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/vendor/css/phosphor.css') }}" />

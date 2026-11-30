@@ -33,7 +33,7 @@
     <!--Ícone de usuário-->
     <div class="user">
       Bem-vindo, Renato Gonçalves
-      <a href="Hospital_usuario.html">
+      <a href="{{ route('gestao.hospital.usuario') }}">
       <div class="avatar">
         <img src="{{ asset('assets/avatar.jpg') }}" alt="Foto de perfil">
       </div>
@@ -91,7 +91,7 @@
       <div class="request-card" id="formNovaRequisicao">
         <h2 class="request-card__title">Solicitar Bolsas</h2>
 
-        <form id="formRequisicao">
+        <form id="formRequisicao" data-url="{{ route('gestao.hospital.pedidos') }}">
 
           <!-- Tipo sanguíneo -->
           <div class="form-section">

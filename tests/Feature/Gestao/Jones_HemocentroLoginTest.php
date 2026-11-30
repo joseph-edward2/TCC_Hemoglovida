@@ -25,6 +25,18 @@ test('autentica um funcionário com CPF e senha do banco', function (string $cpf
     $this->assertAuthenticatedAs($funcionario, 'funcionario');
 })->with(['com máscara' => ['280.012.389-38'], 'sem máscara' => ['28001238938']]);
 
+test('recusa CPF de funcionário de hospital no login do hemocentro', function () {
+    $hospital = Hospital::factory()->create();
+    Funcionario::factory()->paraHospital($hospital)->create(['cpf_fun' => '28001238938']);
+
+    $this->from(route('gestao.hemocentro.login'))
+        ->post(route('gestao.hemocentro.login.store'), ['login' => '28001238938', 'password' => 'test-password'])
+        ->assertRedirectToRoute('gestao.hemocentro.login')
+        ->assertSessionHasErrors(['login' => 'Este CPF pertence a um funcionário de hospital. Entre pelo login do hospital.']);
+
+    $this->assertGuest('funcionario');
+});
+
 test('mostra senha inválida para um CNES cadastrado sem devolver a senha na sessão', function () {
     $hemocentro = Hemocentro::factory()->create();
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Funcionario;
 use App\Rules\Cpf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,6 +26,12 @@ class HemocentroSessionController extends Controller
 
         if ($isCnes ? $document === '0000000' : ! Cpf::isValid($document)) {
             throw ValidationException::withMessages(['login' => 'Informe um CNES de 7 dígitos ou um CPF válido.']);
+        }
+
+        if (! $isCnes && Funcionario::where('cpf_fun', $document)->whereNull('cnes_hem')->exists()) {
+            throw ValidationException::withMessages([
+                'login' => 'Este CPF pertence a um funcionário de hospital. Entre pelo login do hospital.',
+            ]);
         }
 
         $guard = Auth::guard($isCnes ? 'hemocentro' : 'funcionario');

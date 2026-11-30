@@ -34,7 +34,7 @@
     <!--Ícone de usuário-->
     <div class="user">
       Bem-vindo, Renato Gonçalves
-      <a href="Hospital_usuario.html">
+      <a href="{{ route('gestao.hospital.usuario') }}">
       <div class="avatar">
         <img src="{{ asset('assets/avatar.jpg') }}" alt="Foto de perfil">
       </div>
@@ -67,7 +67,7 @@
           <p>2 tipos sanguíneos estão abaixo do estoque mínimo de segurança.</p>
         </div>
       </div>
-      <button class="btn" id="btnRequisicao">Fazer Requisição Agora</button>
+      <button class="btn" id="btnRequisicao" data-url="{{ route('gestao.hospital.pedidos') }}">Fazer Requisição Agora</button>
     </div>
 
     <!-- ====================================================
@@ -474,7 +474,7 @@
     </div>
 
     <div class="modal__footer">
-      <button class="btn" id="btnConfirmarInventario">Confirmar</button>
+      <button class="btn" id="btnConfirmarInventario" data-url="{{ route('gestao.hospital.estoque') }}">Confirmar</button>
     </div>
   </div>
 </div>

@@ -6,6 +6,7 @@ use App\Enums\CargoFuncionario;
 use App\Models\Funcionario;
 use App\Models\Gestao\Hemocentro;
 use App\Models\Hospital;
+use App\Rules\Cpf;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -25,6 +26,13 @@ class FuncionarioFactory extends Factory
         return [
             'cnes_hem' => Hemocentro::factory(),
             'nome_fun' => fake()->name(),
+            'cpf_fun' => function (): string {
+                do {
+                    $cpf = Cpf::gerarValido();
+                } while (Funcionario::where('cpf_fun', $cpf)->exists());
+
+                return $cpf;
+            },
             'senha_fun' => 'test-password',
             'tipo_fun' => CargoFuncionario::Administrativo->value,
         ];

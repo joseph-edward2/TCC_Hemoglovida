@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\CargoFuncionario;
 use App\Models\Funcionario;
+use App\Models\Gestao\Hemocentro;
 use App\Models\Hospital;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -130,6 +131,46 @@ class AppServiceProvider extends ServiceProvider
                 }
 
                 return 'Usuário';
+            },
+            /**
+             * @return array{nome: string, codigo: string, cargo: string, contato: string}
+             */
+            'dadosConta' => function (): array {
+                $funcionario = Auth::guard('funcionario')->user();
+
+                if ($funcionario instanceof Funcionario) {
+                    $instituicao = $funcionario->instituicao();
+                    $contato = match (true) {
+                        $instituicao instanceof Hospital => $instituicao->contato_hosp,
+                        $instituicao instanceof Hemocentro => $instituicao->contato_hem,
+                        default => null,
+                    };
+
+                    return [
+                        'nome' => (string) ($funcionario->nome_fun ?? ''),
+                        'codigo' => (string) $funcionario->getKey(),
+                        'cargo' => $funcionario->tipo_fun?->label() ?? '—',
+                        'contato' => filled($contato) ? (string) $contato : '—',
+                    ];
+                }
+
+                $hemocentro = Auth::guard('hemocentro')->user();
+
+                if ($hemocentro instanceof Hemocentro) {
+                    return [
+                        'nome' => $hemocentro->rotulo,
+                        'codigo' => (string) $hemocentro->getKey(),
+                        'cargo' => 'Hemocentro',
+                        'contato' => filled($hemocentro->contato_hem) ? (string) $hemocentro->contato_hem : '—',
+                    ];
+                }
+
+                return [
+                    'nome' => 'Usuário',
+                    'codigo' => '—',
+                    'cargo' => '—',
+                    'contato' => '—',
+                ];
             },
         ]);
     }

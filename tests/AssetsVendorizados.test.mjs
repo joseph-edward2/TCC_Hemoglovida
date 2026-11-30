@@ -85,3 +85,20 @@ test('css vendorizado referencia apenas arquivos locais existentes', () => {
     }
   }
 });
+
+test('js das telas antigas nao chama APIs falsas', () => {
+  const arquivos = [
+    'public/js/hemocentro/alertas.js',
+    'public/js/hospital/estoque.js',
+    'public/js/hospital/pedidos.js',
+    'public/js/gestao/hospital/estoque.js',
+  ];
+
+  for (const relativo of arquivos) {
+    const conteudo = readFileSync(caminho(relativo), 'utf8');
+
+    for (const dominio of ['api.placeholder.com', 'api.example.com', 'api.exemplo.com']) {
+      assert.equal(conteudo.includes(dominio), false, `${relativo} ainda referencia ${dominio}`);
+    }
+  }
+});

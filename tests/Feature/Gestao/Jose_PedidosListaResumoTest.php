@@ -4,6 +4,7 @@ use App\Enums\CargoFuncionario;
 use App\Enums\StatusPedido;
 use App\Enums\UrgenciaPedido;
 use App\Models\BolsaSangue;
+use App\Models\Funcionario;
 use App\Models\Gestao\Hemocentro;
 use App\Models\Hospital;
 use App\Models\Pedido;
@@ -197,4 +198,133 @@ test('a lista expõe o formato completo de um pedido', function () {
         'tem_requisicao' => true,
         'bolsas_recebidas' => 1,
     ]);
+});
+
+test('o envio do hemocentro cria bolsas em trânsito e permite confirmar a chegada no hospital', function () {
+    $hemocentro = Hemocentro::factory()->create();
+    $hospital = Hospital::factory()->create();
+    $funcionario = Funcionario::factory()->create(['cnes_hem' => $hemocentro->cnes_hem]);
+    $pedido = josePedidoDeTeste($hospital, $hemocentro, [
+        'status_ped' => 'pendente',
+        'quant_ped' => 2,
+        'tipo_sanguineo_ped' => 'O-',
+    ]);
+
+    DB::table('bolsa_sangue')->insert([
+        'isbt' => 'LOTE-1',
+        'cnes_hem' => $hemocentro->cnes_hem,
+        'quant_bolsa' => 3,
+        'tipo_bolsa' => 'O-',
+        'disponibilidade_bolsa' => 'disponivel',
+        'data_venc_bolsa' => today()->addDays(30)->toDateString(),
+        'data_hora_coleta' => now()->subDay()->toDateTimeString(),
+    ]);
+
+    $acao = route('gestao.hemocentro.pedidos.status', $pedido->id_ped);
+
+    $this->actingAs($funcionario, 'funcionario')->patch($acao, [
+        'status' => 'em_separacao',
+        'bolsas' => ['LOTE-1' => 2],
+    ])->assertSessionHasNoErrors();
+
+    $this->actingAs($funcionario, 'funcionario')->patch($acao, ['status' => 'enviado'])
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('bolsa_sangue', [
+        'isbt' => 'LOTE-1',
+        'quant_bolsa' => 1,
+        'disponibilidade_bolsa' => 'disponivel',
+    ])->assertDatabaseHas('pedido_bolsa', [
+        'id_ped' => $pedido->id_ped,
+        'isbt' => 'LOTE-1',
+        'quantidade' => 2,
+    ])->assertDatabaseHas('bolsa_sangue', [
+        'id_ped' => $pedido->id_ped,
+        'cnpj_hosp' => $hospital->cnpj_hosp,
+        'quant_bolsa' => 1,
+        'disponibilidade_bolsa' => 'em_transito',
+    ])->assertDatabaseCount('bolsa_sangue', 3);
+
+    $this->actingAs($funcionario, 'funcionario')->patch($acao, ['status' => 'enviado'])
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseCount('bolsa_sangue', 3);
+
+    $resposta = $this->actingAs($hospital, 'hospital')
+        ->withHeader('Accept', 'application/json')
+        ->getJson(route('gestao.hospital.pedidos.listar'))
+        ->assertOk();
+
+    expect($resposta->json('data.0.id_ped'))->toBe($pedido->id_ped)
+        ->and($resposta->json('data.0.pode_confirmar_chegada'))->toBeTrue()
+        ->and($resposta->json('data.0.bolsas_em_transito'))->toBe(2);
+
+    $this->actingAs($hospital, 'hospital')
+        ->postJson(route('gestao.hospital.pedidos.confirmar-chegada', $pedido->id_ped))
+        ->assertOk()
+        ->assertJsonPath('bolsas_adicionadas', 2)
+        ->assertJsonPath('bolsas_recebidas', 2)
+        ->assertJsonPath('entrega_parcial', false)
+        ->assertJsonPath('pedido.status_ped', 'entregue');
+
+    $this->assertDatabaseHas('bolsa_sangue', [
+        'id_ped' => $pedido->id_ped,
+        'quant_bolsa' => 1,
+        'disponibilidade_bolsa' => 'disponivel',
+    ]);
+
+    expect(DB::table('bolsa_sangue')
+        ->where('id_ped', $pedido->id_ped)
+        ->whereNotNull('data_hora_recebimento_bolsa')
+        ->count())->toBe(2);
+});
+
+test('o envio reaproveita a bolsa quando a reserva esgotou o lote', function () {
+    $hemocentro = Hemocentro::factory()->create();
+    $hospital = Hospital::factory()->create();
+    $funcionario = Funcionario::factory()->create(['cnes_hem' => $hemocentro->cnes_hem]);
+    $pedido = josePedidoDeTeste($hospital, $hemocentro, [
+        'status_ped' => 'pendente',
+        'quant_ped' => 2,
+        'tipo_sanguineo_ped' => 'O-',
+    ]);
+
+    DB::table('bolsa_sangue')->insert([
+        'isbt' => 'LOTE-2',
+        'cnes_hem' => $hemocentro->cnes_hem,
+        'quant_bolsa' => 2,
+        'tipo_bolsa' => 'O-',
+        'disponibilidade_bolsa' => 'disponivel',
+        'data_venc_bolsa' => today()->addDays(30)->toDateString(),
+        'data_hora_coleta' => now()->subDay()->toDateTimeString(),
+    ]);
+
+    $acao = route('gestao.hemocentro.pedidos.status', $pedido->id_ped);
+
+    $this->actingAs($funcionario, 'funcionario')->patch($acao, [
+        'status' => 'em_separacao',
+        'bolsas' => ['LOTE-2' => 2],
+    ])->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('bolsa_sangue', [
+        'isbt' => 'LOTE-2',
+        'quant_bolsa' => 0,
+        'disponibilidade_bolsa' => 'reservado',
+    ]);
+
+    $this->actingAs($funcionario, 'funcionario')->patch($acao, ['status' => 'enviado'])
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('bolsa_sangue', [
+        'isbt' => 'LOTE-2',
+        'id_ped' => $pedido->id_ped,
+        'cnpj_hosp' => $hospital->cnpj_hosp,
+        'quant_bolsa' => 1,
+        'disponibilidade_bolsa' => 'em_transito',
+    ])->assertDatabaseCount('bolsa_sangue', 2);
+
+    expect(DB::table('bolsa_sangue')
+        ->where('id_ped', $pedido->id_ped)
+        ->where('disponibilidade_bolsa', 'em_transito')
+        ->sum('quant_bolsa'))->toBe(2);
 });

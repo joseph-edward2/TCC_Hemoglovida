@@ -59,14 +59,14 @@ class PedidosHospitalService
         $paginacao = Pedido::query()
             ->doHospital($cnpjHosp)
             ->with('hemocentro')
-            ->withCount([
+            ->withSum([
                 'bolsas as bolsas_recebidas' => fn (Builder $query): Builder => $query
                     ->where('cnpj_hosp', $cnpjHosp)
                     ->whereNotNull('data_hora_recebimento_bolsa'),
                 'bolsas as bolsas_em_transito' => fn (Builder $query): Builder => $query
                     ->where('cnpj_hosp', $cnpjHosp)
                     ->emTransito(),
-            ])
+            ], 'quant_bolsa')
             ->orderByRaw('CASE WHEN status_ped = ? THEN 0 ELSE 1 END', [StatusPedido::Enviado->value])
             ->orderByDesc('bolsas_em_transito')
             ->orderByDesc('data_hora_ped')
@@ -197,7 +197,7 @@ class PedidosHospitalService
             $recebidas = (int) $pedidoBloqueado->bolsas()
                 ->doHospital($cnpjHosp)
                 ->whereNotNull('data_hora_recebimento_bolsa')
-                ->count();
+                ->sum('quant_bolsa');
 
             $entregaParcial = $recebidas < $pedidoBloqueado->quant_ped;
 

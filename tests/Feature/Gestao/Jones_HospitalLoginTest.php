@@ -7,7 +7,8 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 uses(LazilyRefreshDatabase::class);
 
 test('redireciona funcionário do hospital para o estoque ao abrir o login do hospital', function () {
-    $funcionario = Funcionario::factory()->create();
+    $hospital = Hospital::factory()->create();
+    $funcionario = Funcionario::factory()->paraHospital($hospital)->create();
 
     $this->actingAs($funcionario, 'funcionario')
         ->get(route('gestao.hospital.login'))

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\DocumentoRequisicao;
+use App\Enums\StatusBolsa;
+use App\Models\BolsaSangue;
 use App\Models\Funcionario;
 use App\ResumoPedidos;
 use Carbon\CarbonImmutable;
@@ -71,6 +73,7 @@ class HemocentroPedidoController extends Controller
         $tipo = strtoupper(trim($pedido->tipo_sanguineo_ped ?? ''));
 
         return DB::table('bolsa_sangue')->where('cnes_hem', $pedido->cnes_hem)
+            ->whereNull('cnpj_hosp')
             ->whereRaw('UPPER(TRIM(tipo_bolsa)) = ?', [$tipo])
             ->whereIn(DB::raw('UPPER(TRIM(tipo_bolsa))'), ResumoPedidos::TIPOS_SANGUINEOS)
             ->whereRaw("LOWER(REPLACE(REPLACE(TRIM(disponibilidade_bolsa), 'Í', 'i'), 'í', 'i')) = 'disponivel'")
@@ -124,6 +127,60 @@ class HemocentroPedidoController extends Controller
         }, 3);
     }
 
+    private function enviarBolsasReservadas(int $pedido, string $cnesHem, string $cnpjHosp): void
+    {
+        $reservas = DB::table('pedido_bolsa')->where('id_ped', $pedido)->orderBy('isbt')->get(['isbt', 'quantidade']);
+
+        if ($reservas->isEmpty()) {
+            throw ValidationException::withMessages(['pedido' => 'Separe as bolsas antes de enviar o pedido.']);
+        }
+
+        foreach ($reservas as $reserva) {
+            /** @var BolsaSangue $bolsa */
+            $bolsa = BolsaSangue::query()
+                ->where('isbt', $reserva->isbt)
+                ->where('cnes_hem', $cnesHem)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $quantidade = (int) $reserva->quantidade;
+            $modelo = $bolsa->replicate();
+
+            if ((int) $bolsa->quant_bolsa === 0) {
+                $quantidade--;
+                $bolsa->quant_bolsa = 1;
+                $bolsa->aplicarTransicao(StatusBolsa::EmTransito);
+                $bolsa->cnpj_hosp = $cnpjHosp;
+                $bolsa->id_ped = $pedido;
+                $bolsa->data_hora_envio_bolsa = now();
+                $bolsa->save();
+            }
+
+            while ($quantidade > 0) {
+                $enviada = $modelo->replicate();
+                $enviada->isbt = $this->novoIsbt();
+                $enviada->quant_bolsa = 1;
+                $enviada->disponibilidade_bolsa = StatusBolsa::EmTransito;
+                $enviada->cnpj_hosp = $cnpjHosp;
+                $enviada->id_ped = $pedido;
+                $enviada->data_hora_envio_bolsa = now();
+                $enviada->data_hora_recebimento_bolsa = null;
+                $enviada->paciente_destino_bolsa = null;
+                $enviada->save();
+                $quantidade--;
+            }
+        }
+    }
+
+    private function novoIsbt(): string
+    {
+        do {
+            $isbt = 'TMP-'.Str::upper(Str::random(16));
+        } while (DB::table('bolsa_sangue')->where('isbt', $isbt)->exists());
+
+        return $isbt;
+    }
+
     public function status(Request $request, int $pedido): RedirectResponse
     {
         $destino = $request->validate([
@@ -159,8 +216,20 @@ class HemocentroPedidoController extends Controller
                 return $alterados;
             }, 3);
         } else {
-            $atualizados = (clone $registro)->where('status_ped', 'em_separacao')
-                ->update(['status_ped' => 'enviado', 'data_hora_envio_ped' => now('UTC')]);
+            $atualizados = DB::transaction(function () use ($registro, $pedido): int {
+                $atualizados = (clone $registro)->where('status_ped', 'em_separacao')
+                    ->update(['status_ped' => 'enviado', 'data_hora_envio_ped' => now('UTC')]);
+
+                if ($atualizados === 1) {
+                    $this->enviarBolsasReservadas(
+                        $pedido,
+                        (string) (clone $registro)->value('cnes_hem'),
+                        (string) (clone $registro)->value('cnpj_hosp'),
+                    );
+                }
+
+                return $atualizados;
+            }, 3);
         }
         $retorno = back(fallback: route('gestao.hemocentro.pedidos'));
         if ($atualizados === 0) {

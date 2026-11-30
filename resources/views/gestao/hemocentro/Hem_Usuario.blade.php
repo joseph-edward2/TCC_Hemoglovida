@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hemoglovida — Minha Conta</title>
-<link rel="stylesheet" href="{{ asset('css/gestao/hemocentro/style.css') }}">
-<link rel="stylesheet" href="{{ asset('css/gestao/hemocentro/conta.css') }}">
+<link rel="stylesheet" href="{{ asset('css/gestao/hospital/base_jose.css') }}">
+<link rel="stylesheet" href="{{ asset('css/gestao/hospital/usuario_jose.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/phosphor.css') }}" />
 </head>
 <body>
+@php($conta = $dadosConta())
 
 <header>
   <div class="header-left">
@@ -18,20 +19,23 @@
     </div>
 
     <nav>
-      <a href="Hem_Tela_Inicial.blade.php">Visão Geral</a>
-      <a href="Hem_Atendimento.blade.php">Atendimento</a>
-      <a href="Hem_Estoque.blade.php">Estoque</a>
-      <a href="Hem_Agendamento.blade.php">Agendamentos</a>
-      <a href="Hem_Pedidos.blade.php">Pedidos</a>
-      <a href="Hem_Alertas.blade.php">Alertas</a>
+      <a href="{{ route('gestao.hemocentro.inicio') }}">Visão Geral</a>
+      <a href="{{ route('gestao.hemocentro.atendimento') }}">Atendimento</a>
+      <a href="{{ route('gestao.hemocentro.estoque') }}">Estoque</a>
+      <a href="{{ route('gestao.hemocentro.agendamento') }}">Agendamentos</a>
+      <a href="{{ route('gestao.hemocentro.pedidos') }}">Pedidos</a>
+      <a href="{{ route('gestao.hemocentro.alertas') }}">Alertas</a>
+      @can('gerenciar-funcionarios', 'hemocentro')
+        <a href="{{ route('gestao.hemocentro.funcionarios') }}">Funcionários</a>
+      @endcan
     </nav>
   </div>
 
     <div class="user">
-     <span>Bem-vindo, Dr. Walter White</span>
-      <a href="Hem_Usuario.blade.php">
+     <span>Bem-vindo, {{ $nomeExibido() }}</span>
+      <a href="{{ route('gestao.hemocentro.usuario') }}">
       <div class="avatar">
-        <img src="{{ asset('assets/WalterWhite.png') }}" alt="Foto do usuário">
+        <img src="{{ $fotoPerfil() }}" alt="Foto do usuário">
       </div>
       </a>
     </div>
@@ -40,12 +44,12 @@
 <main>
   <div class="profile-head">
     <div class="profile-photo">
-      <img src="{{ asset('assets/WalterWhite.png') }}" alt="Foto de perfil" id="profileImg">
+      <img src="{{ $fotoPerfil() }}" alt="Foto de perfil" id="profileImg">
       <button class="photo-edit" id="photoEditBtn"><i class="ph ph-camera"></i></button>
     </div>
     <div>
       <h1>Minha Conta</h1>
-      <p class="profile-name">Walter White</p>
+      <p class="profile-name">{{ $conta['nome'] }}</p>
       <a href="#" class="edit-photo-link" id="editPhotoLink">Editar Foto</a>
     </div>
   </div>
@@ -55,22 +59,22 @@
     <div class="grid-2">
       <div class="field">
         <label>Nome Completo</label>
-        <input type="text" id="fullName" value="Walter White" disabled>
+        <input type="text" id="fullName" value="{{ $conta['nome'] }}" disabled>
       </div>
       <div class="field">
         <label>Código de Registro</label>
-        <input type="text" id="registrationCode" value="76489-SP" disabled>
+        <input type="text" id="registrationCode" value="{{ $conta['codigo'] }}" disabled>
       </div>
       <div class="field">
         <label>Cargo</label>
-        <input type="text" id="role" value="Auxiliar de Enfermagem" disabled>
+        <input type="text" id="role" value="{{ $conta['cargo'] }}" disabled>
       </div>
       <div></div>
       <div class="field">
         <label>E-mail</label>
         <div class="input-with-btn">
           <span class="ic"><i class="ph ph-envelope-simple"></i></span>
-          <input type="email" id="emailField" value="waltwhite@email.com" disabled>
+          <input type="email" id="emailField" value="—" disabled>
           <button class="btn-alterar" data-target="emailField">Alterar</button>
         </div>
       </div>
@@ -78,7 +82,7 @@
         <label>Telefone</label>
         <div class="input-with-btn">
           <span class="ic"><i class="ph ph-phone"></i></span>
-          <input type="text" id="phoneField" value="(11) 96753-2015" disabled>
+          <input type="text" id="phoneField" value="{{ $conta['contato'] }}" disabled>
           <button class="btn-alterar" data-target="phoneField">Alterar</button>
         </div>
       </div>
@@ -90,8 +94,7 @@
     <div class="field">
       <label>Senha</label>
       <div class="input-with-btn">
-        <input type="password" value="senha1234" id="passwordField" disabled>
-        <span class="hint">Última alteração há 45 dias</span>
+        <input type="password" value="" id="passwordField" disabled>
         <button class="btn-solid" id="changePasswordBtn">Alterar Senha</button>
       </div>
     </div>

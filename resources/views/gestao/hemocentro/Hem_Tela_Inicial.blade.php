@@ -19,20 +19,23 @@
     </div>
 
     <nav>
-      <a href="Hem_Tela_Inicial.blade.php" class="active">Visão Geral</a>
-      <a href="Hem_Atendimento.blade.php">Atendimento</a>
-      <a href="Hem_Estoque.blade.php">Estoque</a>
-      <a href="Hem_Agendamento.blade.php">Agendamentos</a>
-      <a href="Hem_Pedidos.blade.php">Pedidos</a>
-      <a href="Hem_Alertas.blade.php">Alertas</a>
+      <a href="{{ route('gestao.hemocentro.inicio') }}" class="active">Visão Geral</a>
+      <a href="{{ route('gestao.hemocentro.atendimento') }}">Atendimento</a>
+      <a href="{{ route('gestao.hemocentro.estoque') }}">Estoque</a>
+      <a href="{{ route('gestao.hemocentro.agendamento') }}">Agendamentos</a>
+      <a href="{{ route('gestao.hemocentro.pedidos') }}">Pedidos</a>
+      <a href="{{ route('gestao.hemocentro.alertas') }}">Alertas</a>
+      @can('gerenciar-funcionarios', 'hemocentro')
+        <a href="{{ route('gestao.hemocentro.funcionarios') }}">Funcionários</a>
+      @endcan
     </nav>
   </div>
 
     <div class="user">
-     <span>Bem-vindo, {{ ($nomeExibido ?? fn () => 'Dr. Walter White')() }}</span>
-      <a href="Hem_Usuario.blade.php">
+     <span>Bem-vindo, {{ $nomeExibido() }}</span>
+      <a href="{{ route('gestao.hemocentro.usuario') }}">
       <div class="avatar">
-        <img src="{{ ($fotoPerfil ?? fn () => asset('assets/WalterWhite.png'))() }}" alt="Foto do usuário">
+        <img src="{{ $fotoPerfil() }}" alt="Foto do usuário">
       </div>
       </a>
     </div>
@@ -83,21 +86,21 @@
 
   <div class="section-header">
     <h2>Estoque por Tipo Sanguíneo</h2>
-    <a href="Hem_Estoque.blade.php" class="section-link" style="padding-right: 10px;">Ver tudo</a>
+    <a href="{{ route('gestao.hemocentro.estoque') }}" class="section-link" style="padding-right: 10px;">Ver tudo</a>
   </div>
 
   <section class="blood-grid">
-    @foreach (['O-' => 15, 'A-' => 10, 'O+' => 85, 'A+' => 72, 'B-' => 55, 'B+' => 64, 'AB-' => 45, 'AB+' => 90] as $bloodType => $illustrativeLevel)
-      <div class="blood-card">
+    @foreach ($stockLevels as $bloodType => $card)
+      <div class="blood-card{{ $card['isCritical'] ? ' is-critical' : '' }}">
         <div class="blood-card-top">
           <span class="blood-type">{{ $bloodType }}</span>
         </div>
-        <div class="blood-count">{{ $stockByType->get($bloodType, 0) }}</div>
+        <div class="blood-count">{{ $card['quantity'] }}</div>
         <span class="blood-unit">BOLSAS</span>
-        <div class="progress-track" role="progressbar" aria-label="Nível ilustrativo do estoque {{ $bloodType }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $illustrativeLevel }}">
-          <div class="progress-fill" style="width:{{ $illustrativeLevel }}%"></div>
+        <div class="progress-track" role="progressbar" aria-label="Nível do estoque {{ $bloodType }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ min(100, $card['percentage']) }}">
+          <div class="progress-fill" style="width:{{ min(100, max(0, $card['percentage'])) }}%"></div>
         </div>
-        <span class="blood-level">Nível ilustrativo {{ $illustrativeLevel }}%</span>
+        <span class="blood-level">Nível {{ $card['percentage'] }}%</span>
       </div>
     @endforeach
   </section>
@@ -107,7 +110,7 @@
     <div class="panel">
       <div class="panel-header">
         <h2>Eventos</h2>
-        <a href="Hem_Alertas.blade.php" class="section-link">Ver tudo</a>
+        <a href="{{ route('gestao.hemocentro.alertas') }}" class="section-link">Ver tudo</a>
       </div>
       <div class="alert-list">
         @forelse ($events as $event)
@@ -138,7 +141,7 @@
     <div class="panel">
       <div class="panel-header">
         <h2>Pedidos Recentes de Hospitais</h2>
-        <a href="Hem_Pedidos.blade.php" class="section-link">Gerenciar Pedidos</a>
+        <a href="{{ route('gestao.hemocentro.pedidos') }}" class="section-link">Gerenciar Pedidos</a>
       </div>
       <table class="table">
         <thead>

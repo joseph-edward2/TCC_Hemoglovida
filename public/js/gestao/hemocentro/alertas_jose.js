@@ -79,6 +79,7 @@ if (btnRascunho) {
 }
 
 
+var formCampanha = document.getElementById('formCampanha');
 if (formCampanha) {
   formCampanha.addEventListener('submit', function(e) {
     e.preventDefault();

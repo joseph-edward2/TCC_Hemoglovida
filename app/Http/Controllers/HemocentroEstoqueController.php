@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatusBolsa;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ use stdClass;
 
 class HemocentroEstoqueController extends Controller
 {
-    private const STOCK_TARGETS = [
+    public const STOCK_TARGETS = [
         'O-' => 80,
         'O+' => 100,
         'A-' => 100,
@@ -24,7 +25,7 @@ class HemocentroEstoqueController extends Controller
         'AB+' => 40,
     ];
 
-    private const CRITICAL_STOCK_PERCENTAGE = 20;
+    public const CRITICAL_STOCK_PERCENTAGE = 20;
 
     /**
      * Handle the incoming request.
@@ -32,7 +33,20 @@ class HemocentroEstoqueController extends Controller
     public function __invoke(Request $request): View
     {
         $consultedAt = now('America/Sao_Paulo')->toImmutable();
-        $bags = DB::table('bolsa_sangue')->where('cnes_hem', $request->user()->cnes_hem);
+        $bags = DB::table('bolsa_sangue')
+            ->where('cnes_hem', $request->user()->cnes_hem)
+            ->whereNull('cnpj_hosp')
+            ->where('disponibilidade_bolsa', StatusBolsa::Disponivel->value)
+            ->where('data_venc_bolsa', '>=', $consultedAt->toDateString());
+        $inventoryBags = DB::table('bolsa_sangue')
+            ->where('cnes_hem', $request->user()->cnes_hem)
+            ->whereNull('cnpj_hosp')
+            ->where(function (Builder $query) use ($consultedAt): void {
+                $query->where('disponibilidade_bolsa', StatusBolsa::Disponivel->value)
+                    ->where('data_venc_bolsa', '>=', $consultedAt->toDateString())
+                    ->orWhere('disponibilidade_bolsa', StatusBolsa::Reservado->value)
+                    ->orWhere('disponibilidade_bolsa', StatusBolsa::Reservada->value);
+            });
         $stockByType = (clone $bags)
             ->selectRaw('UPPER(TRIM(tipo_bolsa)) AS blood_type, SUM(quant_bolsa) AS total')
             ->selectRaw('SUM(CASE WHEN data_venc_bolsa BETWEEN ? AND ? THEN quant_bolsa ELSE 0 END) AS expiring', [
@@ -68,7 +82,7 @@ class HemocentroEstoqueController extends Controller
             'stockCards' => $stockCards,
             'criticalBloodTypes' => $criticalBloodTypes,
             'criticalStockPercentage' => self::CRITICAL_STOCK_PERCENTAGE,
-            'inventory' => $this->inventory(clone $bags, $consultedAt),
+            'inventory' => $this->inventory($inventoryBags, $consultedAt),
             'collections' => $this->collections($bags, $consultedAt),
         ]);
     }
@@ -105,7 +119,7 @@ class HemocentroEstoqueController extends Controller
                         'em analise' => 'Em análise',
                         default => Str::ucfirst($availability),
                     },
-                    'reserved' => $availability === 'reservado',
+                    'reserved' => in_array($availability, ['reservado', 'reservada'], true),
                 ];
             });
     }

@@ -54,8 +54,8 @@ enum StatusBolsa: string
             self::EmTransito => [self::Disponivel, self::EmAnalise],
             self::EmAnalise => [self::Disponivel, self::Recusada],
             self::Disponivel => [self::Reservada, self::Utilizada, self::Descartada],
-            self::Reservada => [self::Disponivel, self::Utilizada, self::Descartada],
-            self::Reservado => [self::Disponivel, self::Utilizada, self::Descartada],
+            self::Reservada => [self::Disponivel, self::EmTransito, self::Utilizada, self::Descartada],
+            self::Reservado => [self::Disponivel, self::EmTransito, self::Utilizada, self::Descartada],
             self::Recusada, self::Utilizada, self::Descartada => [],
         };
     }

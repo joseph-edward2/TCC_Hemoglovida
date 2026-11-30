@@ -13,7 +13,7 @@
   <!--Título e logo-->
   <div class="header-left">
     <div class="logo">
-      <img src="{{ asset('assets/img/HemoglovidaLogo.png') }}" alt="Logo Hemoglovida" class="logo-icon">
+      <img src="{{ asset('assets/logo.png') }}" alt="Logo Hemoglovida" class="logo-icon">
       Hemoglovida
     </div>
 
@@ -151,7 +151,7 @@
           <h2 class="card-title">Criar Novo Alerta</h2>
           <button class="close-btn" title="Fechar">&times;</button>
         </div>
-        <form id="formAlerta">
+        <form id="formAlerta" data-url="{{ route('gestao.hemocentro.alertas') }}">
           <div class="form-group">
             <label class="form-label">Título do Alerta</label>
             <input type="text" class="form-input" placeholder="Ex: Urgência em Hospital X">
@@ -211,7 +211,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
             Publicar Alerta
           </button>
-          <button type="button" class="btn-outline btn--full btn--mt" id="btnSalvarRascunhoAlerta">
+          <button type="button" class="btn-outline btn--full btn--mt" id="btnSalvarRascunhoAlerta" data-url="{{ route('gestao.hemocentro.alertas') }}">
             Salvar como rascunho
           </button>
         </form>
@@ -231,7 +231,7 @@
             <p class="card-subtitle">Crie campanhas de doação para alcançar doadores de tipos sanguíneos específicos.</p>
           </div>
         </div>
-        <form id="formCampanha">
+        <form id="formCampanha" data-url="{{ route('gestao.hemocentro.alertas') }}#form-campanha">
           <div class="campaign-columns">
             <!-- Coluna esquerda -->
             <div class="campaign-col">

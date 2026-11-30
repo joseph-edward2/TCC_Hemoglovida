@@ -20,20 +20,23 @@
     </div>
 
     <nav>
-      <a href="Hem_Tela_Inicial.blade.php">Visão Geral</a>
-      <a href="Hem_Atendimento.blade.php">Atendimento</a>
-      <a href="Hem_Estoque.blade.php">Estoque</a>
-      <a href="Hem_Agendamento.blade.php" class="active">Agendamentos</a>
-      <a href="Hem_Pedidos.blade.php">Pedidos</a>
-      <a href="Hem_Alertas.blade.php">Alertas</a>
+      <a href="{{ route('gestao.hemocentro.inicio') }}">Visão Geral</a>
+      <a href="{{ route('gestao.hemocentro.atendimento') }}">Atendimento</a>
+      <a href="{{ route('gestao.hemocentro.estoque') }}">Estoque</a>
+      <a href="{{ route('gestao.hemocentro.agendamento') }}" class="active">Agendamentos</a>
+      <a href="{{ route('gestao.hemocentro.pedidos') }}">Pedidos</a>
+      <a href="{{ route('gestao.hemocentro.alertas') }}">Alertas</a>
+      @can('gerenciar-funcionarios', 'hemocentro')
+        <a href="{{ route('gestao.hemocentro.funcionarios') }}">Funcionários</a>
+      @endcan
     </nav>
   </div>
 
     <div class="user">
-     <span>Bem-vindo, Dr. Walter White</span>
-      <a href="Hem_Usuario.blade.php">
+     <span>Bem-vindo, {{ $nomeExibido() }}</span>
+      <a href="{{ route('gestao.hemocentro.usuario') }}">
       <div class="avatar">
-        <img src="{{ asset('assets/WalterWhite.png') }}" alt="Foto do usuário">
+        <img src="{{ $fotoPerfil() }}" alt="Foto do usuário">
       </div>
       </a>
     </div>

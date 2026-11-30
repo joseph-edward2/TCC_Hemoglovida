@@ -7,7 +7,7 @@ if (form) form.addEventListener('submit', async function (e) {
   e.preventDefault();
    setTimeout(function () {
    mostrarMensagem(document.getElementById('msg'), 'Funcionário cadastrado com sucesso!', 'success');
-   window.location.href = 'Hospital_login.blade.php';
+   window.location.href = '/hospital/Hospital_Login.blade.php';
   }, 600);
 });
 

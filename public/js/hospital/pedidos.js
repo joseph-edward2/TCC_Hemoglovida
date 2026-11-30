@@ -93,37 +93,11 @@ if (inputArquivo) {
 // mostrarMensagem do base.js)
 // ------------------------------------------------------
 if (formRequisicao) {
-  formRequisicao.addEventListener('submit', async function (e) {
+  formRequisicao.addEventListener('submit', function (e) {
     e.preventDefault();
 
-    // Esconde mensagem antiga antes de revalidar
-    if (msgEl) msgEl.hidden = true;
-
-    if (!tipoSanguineoValor.value) {
-      if (msgEl) mostrarMensagem(msgEl, 'Selecione o tipo sanguíneo requerido.', 'error');
-      return;
-    }
-
-    const restaurar = iniciarCarregamento(this.querySelector('button[type="submit"]'), 'Enviando…');
-
-    try {
-      // TODO: trocar pela URL real da API. Se precisar enviar o
-      // arquivo PDF junto, isso normalmente é feito com um
-      // FormData em vez de JSON puro.
-      await enviarParaAPI('https://api.exemplo.com/pedidos', {
-        tipoSanguineo: tipoSanguineoValor.value,
-        quantidade: qtyInput.value,
-        urgencia: this.querySelector('select[name="urgencia"]').value,
-        pacienteSetor: this.querySelector('input[name="paciente_setor"]').value,
-        hemocentro: this.querySelector('input[name="hemocentro"]:checked').value
-      });
-
-      if (msgEl) mostrarMensagem(msgEl, 'Requisição enviada com sucesso!', 'success');
-      this.reset();
-    } catch (erro) {
-      if (msgEl) mostrarMensagem(msgEl, erro.message, 'error');
-    } finally {
-      restaurar();
+    if (formRequisicao.dataset.url) {
+      window.location.assign(formRequisicao.dataset.url);
     }
   });
 }
