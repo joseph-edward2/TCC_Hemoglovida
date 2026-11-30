@@ -78,21 +78,6 @@
         </div>
         <div class="form-row">
           <div class="form-group form-group--half">
-            <label class="form-label" for="{{ $categoria }}-cidade">Cidade do alerta</label>
-            <select class="form-select" id="{{ $categoria }}-cidade" name="cidade" @required($isAlert)>
-              <option value="">Selecione a cidade</option>
-              @foreach ($cities as $city)
-                <option value="{{ $city }}" @selected($city === $value('cidade', $event?->cidade))>{{ $city }}</option>
-              @endforeach
-            </select>
-          </div>
-          <div class="form-group form-group--half">
-            <label class="form-label" for="{{ $categoria }}-raio">Raio de alcance (km)</label>
-            <input class="form-input" id="{{ $categoria }}-raio" type="number" name="raio_km" min="1" max="500" value="{{ $value('raio_km', $event?->raio_km !== null ? (string) $event->raio_km : null) }}" @required($isAlert)>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group form-group--half">
             <label class="form-label" for="{{ $categoria }}-inicio">Início</label>
             <input type="date" class="form-input" id="{{ $categoria }}-inicio" name="inicio" value="{{ $value('inicio', $event?->inicio->toDateString() ?? $defaultDate) }}" required>
           </div>

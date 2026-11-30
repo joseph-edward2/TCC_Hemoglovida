@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\Funcionario;
-use App\Models\Hemocentro;
+use App\Models\Gestao\Hemocentro;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -34,10 +34,10 @@ test('conta reservas por minuto no mês local apenas para o hemocentro autentica
         }
     }
 
-    $this->actingAs($center, 'hemocentro')->get(route('hemocentro.agendamento'))
+    $this->actingAs($center, 'hemocentro')->get(route('gestao.hemocentro.agendamento'))
         ->assertOk()->assertViewHas('agenda', fn (array $agenda): bool => $agenda['date'] === '2026-11-30'
             && $agenda['bookings'] === ['2026-11-30' => ['23:00' => 2]]);
-    $this->getJson(route('hemocentro.agendamento', ['mes' => '2026-12']))
+    $this->getJson(route('gestao.hemocentro.agendamento', ['mes' => '2026-12']))
         ->assertOk()->assertExactJson(['bookings' => ['2026-12-01' => ['00:00' => 1]]]);
 });
 
@@ -47,15 +47,15 @@ test('salva e recarrega horários, exceções e bloqueios apenas no hemocentro d
     $employee = Funcionario::factory()->create(['cnes_hem' => $center->cnes_hem]);
     $settings = agendaSettings();
 
-    $this->actingAs($employee, 'funcionario')->putJson(route('hemocentro.agendamento.update'), [
+    $this->actingAs($employee, 'funcionario')->putJson(route('gestao.hemocentro.agendamento.update'), [
         'revision' => 0, 'cnes_hem' => $other->cnes_hem,
     ] + $settings)->assertOk()->assertJsonPath('revision', 1);
-    $this->get(route('hemocentro.agendamento'))
+    $this->get(route('gestao.hemocentro.agendamento'))
         ->assertOk()->assertViewHas('agenda', fn (array $agenda): bool => $agenda['settings'] == $settings && $agenda['revision'] === 1);
     $this->assertDatabaseHas('hemocentro', ['cnes_hem' => $other->cnes_hem, 'configuracao_agenda' => null]);
     $this->assertDatabaseEmpty('agendamento');
 
-    $this->putJson(route('hemocentro.agendamento.update'), ['revision' => 0, 'blocked' => []] + $settings)
+    $this->putJson(route('gestao.hemocentro.agendamento.update'), ['revision' => 0, 'blocked' => []] + $settings)
         ->assertConflict();
     $this->assertDatabaseHas('hemocentro', ['cnes_hem' => $center->cnes_hem, 'versao_agenda' => 1]);
 });
@@ -67,17 +67,17 @@ test('rejeita datas inválidas, expediente invertido e horários sobrepostos', f
     $settings['pattern'][0]['end'] = '07:30';
     $settings['overrides'][0]['horarios'][] = $settings['overrides'][0]['horarios'][0];
 
-    $this->actingAs($center, 'hemocentro')->putJson(route('hemocentro.agendamento.update'), ['revision' => 0] + $settings)
+    $this->actingAs($center, 'hemocentro')->putJson(route('gestao.hemocentro.agendamento.update'), ['revision' => 0] + $settings)
         ->assertUnprocessable()->assertJsonValidationErrors('blocked.0');
     $settings['blocked'] = [];
-    $this->putJson(route('hemocentro.agendamento.update'), ['revision' => 0] + $settings)
+    $this->putJson(route('gestao.hemocentro.agendamento.update'), ['revision' => 0] + $settings)
         ->assertUnprocessable()->assertJsonValidationErrors(['pattern.0.end', 'overrides.0.horarios']);
     $this->assertDatabaseHas('hemocentro', ['cnes_hem' => $center->cnes_hem, 'configuracao_agenda' => null]);
 });
 
 test('exige autenticação para consultar ou salvar a agenda', function () {
-    $this->getJson(route('hemocentro.agendamento'))->assertUnauthorized();
-    $this->putJson(route('hemocentro.agendamento.update'))->assertUnauthorized();
+    $this->getJson(route('gestao.hemocentro.agendamento'))->assertUnauthorized();
+    $this->putJson(route('gestao.hemocentro.agendamento.update'))->assertUnauthorized();
 });
 
 /** @return array{pattern: list<array>, overrides: list<array>, blocked: list<string>} */

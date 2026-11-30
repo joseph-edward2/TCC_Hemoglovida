@@ -144,7 +144,7 @@
                 <td><span class="type-pill"><i class="ph ph-drop"></i> {{ $bag['bloodType'] }}</span></td>
                 <td>{{ $bag['quantity'] }}</td>
                 <td>{{ $bag['collectedOn'] ?? '—' }}</td>
-                <td @class(['date-alert' => $bag['expiryAlert']])>{{ $bag['expiresOn'] ?? '—' }}</td>
+                <td @class(['date-alert' => $bag['expiryAlert']])>{{ $bag['expiresOn'] ?? 'Não informada' }}</td>
                 <td>
                   <span @class(['status-dot', 'is-alert' => $bag['reserved']]) aria-hidden="true"></span><span @class(['status-text', 'is-alert' => $bag['reserved']])>{{ $bag['status'] }}</span>
                 </td>

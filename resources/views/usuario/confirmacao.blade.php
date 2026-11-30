@@ -40,8 +40,11 @@
         <div class="auth-card">
           <h1 class="auth-card__title">Confirmação de código</h1>
           <p class="auth-card__subtitle">
-            Insira o código de 6 dígitos enviado para seu celular ou e-mail
-            cadastrado para prosseguir.
+            @if (app()->isLocal())
+              Digite o código de 6 dígitos enviado ao seu e-mail para continuar.
+            @else
+              Insira o código de 6 dígitos enviado para seu e-mail cadastrado para prosseguir.
+            @endif
           </p>
 
           <form id="confirmacao-form" novalidate>
@@ -61,10 +64,12 @@
             <button type="submit" class="btn btn-primary btn-pill">Confirmar</button>
           </form>
 
+          @unless (app()->isLocal())
           <p class="auth-card__footer">
             Não recebeu o código?
             <button type="button" id="resend-code" class="link-button">Reenviar código</button>
           </p>
+          @endunless
         </div>
 
       </div>

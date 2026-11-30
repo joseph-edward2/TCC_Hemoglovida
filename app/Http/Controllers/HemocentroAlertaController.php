@@ -77,7 +77,6 @@ class HemocentroAlertaController extends Controller
             'audiences' => ['alerta' => SalvarEventoRequest::publicos('alerta'), 'campanha' => SalvarEventoRequest::publicos('campanha')],
             'defaultDate' => $now->toDateString(),
             'defaultLocation' => DB::table('hemocentro')->where('cnes_hem', $cnes)->value('endereco_hem'),
-            'cities' => array_keys(config('hemoglovida.cidades', [])),
         ]);
     }
 

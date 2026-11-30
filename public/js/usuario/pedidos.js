@@ -101,7 +101,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     ajudar.appendChild(criar('i', 'ph-fill ph-heart'));
     ajudar.appendChild(criar('span', '', ' Quero ajudar'));
     ajudar.addEventListener('click', () => {
-      window.location.href = 'agendamentos.html';
+      window.location.href = dados.evento_id
+        ? 'agendamentos.html?id_evento=' + encodeURIComponent(dados.evento_id)
+        : 'agendamentos.html';
     });
     const share = criar('button', 'pedido-card__share');
     share.type = 'button';

@@ -6,6 +6,7 @@ use Database\Factories\AgendamentoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Agendamento extends Model
 {
@@ -34,6 +35,11 @@ class Agendamento extends Model
     public function evento(): BelongsTo
     {
         return $this->belongsTo(Evento::class);
+    }
+
+    public function atendimento(): HasOne
+    {
+        return $this->hasOne(Gestao\Agendamento::class, 'agendamento_doador_id');
     }
 
     public function hemocentro(): BelongsTo

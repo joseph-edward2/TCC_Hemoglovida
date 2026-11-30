@@ -28,7 +28,7 @@ class VerificarCodigoRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'codigo.required' => 'Informe o código de 6 dígitos.',
+            'codigo.required' => 'Informe o código.',
             'codigo.digits' => 'O código deve conter exatamente 6 dígitos.',
         ];
     }

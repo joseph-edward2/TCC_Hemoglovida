@@ -72,7 +72,6 @@ class AlertasParaDoadoresService
                 'meta_doadores' => $destinatarios->count(),
                 'cidade' => $cidade,
                 'uf' => $uf,
-                'raio_km' => $evento->raio_km === null ? null : (int) $evento->raio_km,
                 'expira_em' => $this->expiraEm($evento->expiracao_evento),
             ];
 

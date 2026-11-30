@@ -74,6 +74,11 @@ class Hemocentro extends Authenticatable
         return $this->hasMany(Funcionario::class, 'cnes_hem', 'cnes_hem');
     }
 
+    public function eventos(): HasMany
+    {
+        return $this->hasMany(Evento::class, 'cnes_hem', 'cnes_hem');
+    }
+
     public function pedidos(): HasMany
     {
         return $this->hasMany(Pedido::class, 'cnes_hem', 'cnes_hem');

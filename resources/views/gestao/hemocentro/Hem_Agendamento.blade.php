@@ -145,6 +145,6 @@
 
 </main>
 
-  <script src="{{ asset('js/gestao/hemocentro/agendamento.js') }}" data-agenda="{{ Js::from($agenda) }}"></script>
+  <script src="@assetv('js/gestao/hemocentro/agendamento.js')" data-agenda="{{ Js::encode($agenda) }}"></script>
 </body>
 </html>

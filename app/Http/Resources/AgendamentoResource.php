@@ -16,7 +16,7 @@ class AgendamentoResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'id_evento' => $this->evento_id,
+            'id_evento' => $this->atendimento?->id_evento ?? $this->evento_id,
             'cnes_hem' => $this->whenLoaded('hemocentro', fn () => $this->hemocentro->cnes),
             'data_hora_agendamento' => $this->data_hora_agendamento?->toISOString(),
             'data_hora_coleta' => $this->data_hora_coleta?->toISOString(),

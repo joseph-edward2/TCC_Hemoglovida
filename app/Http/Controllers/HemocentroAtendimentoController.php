@@ -60,16 +60,18 @@ class HemocentroAtendimentoController extends Controller
         $appointmentQuery = $this->todayAppointments($request->user()->cnes_hem)
             ->where('protocolo_agendamento', $protocolo);
 
-        $updated = (clone $appointmentQuery)
-            ->whereIn('status_agendamento', ['agendado', 'atrasado'])
-            ->whereNull('data_hora_coleta')
-            ->update(['status_agendamento' => $status]);
-
-        if ($updated === 0) {
-            $appointment = $appointmentQuery->first();
+        DB::transaction(function () use ($appointmentQuery, $status, $conflictMessage): void {
+            $appointment = $appointmentQuery->lockForUpdate()->first();
             abort_if($appointment === null, 404);
-            abort_unless($this->appointmentStatus($appointment) === $status, 409, $conflictMessage);
-        }
+            if ($this->appointmentStatus($appointment) === $status) {
+                return;
+            }
+            abort_unless(in_array($this->appointmentStatus($appointment), ['agendado', 'atrasado'], true), 409, $conflictMessage);
+            $appointmentQuery->update(['status_agendamento' => $status]);
+            if ($appointment->agendamento_doador_id !== null) {
+                DB::table('agendamentos')->where('id', $appointment->agendamento_doador_id)->update(['status' => $status]);
+            }
+        }, 3);
 
         return response()->json(['status' => $status]);
     }
@@ -97,6 +99,10 @@ class HemocentroAtendimentoController extends Controller
             ];
 
             $appointmentQuery->update($collection + ['status_agendamento' => 'concluido']);
+            if ($appointment->agendamento_doador_id !== null) {
+                DB::table('agendamentos')->where('id', $appointment->agendamento_doador_id)
+                    ->update($collection + ['status' => 'realizado']);
+            }
 
             $bloodType = DB::table('doador')
                 ->where('cpf_doador', $appointment->cpf_doador)

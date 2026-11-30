@@ -39,10 +39,6 @@
   </header>
 
   <main class="page-content">
-    <div class="page-top">
-      <h1>Requisições de Sangue</h1>
-      <button class="btn" id="btnNovaRequisicao" type="button">+ Nova Requisição</button>
-    </div>
 
     <div class="summary-grid" id="resumoPedidos" data-url="{{ route('gestao.hospital.pedidos.resumo') }}"></div>
 
@@ -146,8 +142,11 @@
             </table>
           </div>
 
+          <template id="acaoConfirmarChegada">
+            <button type="button" class="btn-confirm-sm" aria-haspopup="dialog" aria-controls="overlayChegada" disabled>Confirmar chegada</button>
+          </template>
           <div class="paginacao" id="paginacaoMonitor"></div>
-          <p class="msg" id="msgMonitor" hidden></p>
+          <p class="msg" id="msgMonitor" role="status" hidden></p>
         </div>
 
         <div class="info-banner">
@@ -177,7 +176,7 @@
         <p class="modal__hint" id="resumoChegada"></p>
         <ul class="modal__bolsas" id="listaBolsasChegada"></ul>
         <label class="modal__confirmacao">
-          <input type="checkbox" id="conferiBolsas">
+          <input type="checkbox" id="conferiBolsas" disabled>
           Conferi as bolsas recebidas
         </label>
         <p class="msg" id="msgChegada" hidden></p>

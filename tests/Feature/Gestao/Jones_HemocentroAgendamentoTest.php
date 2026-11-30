@@ -2,6 +2,7 @@
 
 use App\Models\Funcionario;
 use App\Models\Gestao\Hemocentro;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -50,14 +51,19 @@ test('salva e recarrega horários, exceções e bloqueios apenas no hemocentro d
     $this->actingAs($employee, 'funcionario')->putJson(route('gestao.hemocentro.agendamento.update'), [
         'revision' => 0, 'cnes_hem' => $other->cnes_hem,
     ] + $settings)->assertOk()->assertJsonPath('revision', 1);
-    $this->get(route('gestao.hemocentro.agendamento'))
+    $page = $this->get(route('gestao.hemocentro.agendamento'))
         ->assertOk()->assertViewHas('agenda', fn (array $agenda): bool => $agenda['settings'] == $settings && $agenda['revision'] === 1);
+    $html = HTMLDocument::createFromString($page->getContent(), LIBXML_NOERROR);
+    $agenda = json_decode($html->querySelector('script[data-agenda]')->getAttribute('data-agenda'), true, flags: JSON_THROW_ON_ERROR);
+    expect($agenda['revision'])->toBe(1)->and($agenda['settings'])->toEqual($settings);
     $this->assertDatabaseHas('hemocentro', ['cnes_hem' => $other->cnes_hem, 'configuracao_agenda' => null]);
     $this->assertDatabaseEmpty('agendamento');
 
     $this->putJson(route('gestao.hemocentro.agendamento.update'), ['revision' => 0, 'blocked' => []] + $settings)
         ->assertConflict();
     $this->assertDatabaseHas('hemocentro', ['cnes_hem' => $center->cnes_hem, 'versao_agenda' => 1]);
+    $this->putJson(route('gestao.hemocentro.agendamento.update'), ['revision' => $agenda['revision']] + $agenda['settings'])
+        ->assertOk()->assertJsonPath('revision', 2);
 });
 
 test('rejeita datas inválidas, expediente invertido e horários sobrepostos', function () {

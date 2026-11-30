@@ -30,8 +30,8 @@
       <div class="location-card">
         <div class="location-icon"><i class="ph-fill ph-map-pin"></i></div>
         <div class="location-info">
-          <h3>Hemocentro Regional SP</h3>
-          <p>Av. Dr. Enéas Carvalho de Aguiar, 155 - Cerqueira César</p>
+          <h3>Carregando hemocentro…</h3>
+          <p></p>
         </div>
         <button class="trocar-btn"><i class="ph ph-arrow-counter-clockwise"></i> Trocar</button>
       </div>
@@ -68,7 +68,7 @@
             <h3><span class="ic"><i class="ph ph-clipboard-text"></i></span> Resumo</h3>
             <div class="summary-row">
               <div class="label">Hemocentro</div>
-              <div class="value">Hemocentro Regional SP</div>
+              <div class="value" id="summaryCenter">—</div>
             </div>
             <div class="summary-row">
               <div class="label">Data</div>
@@ -76,13 +76,13 @@
             </div>
             <div class="summary-row">
               <div class="label">Horário</div>
-              <div class="value" id="summaryTime">09:30</div>
+              <div class="value" id="summaryTime">—</div>
             </div>
             <div class="notice">
               <span class="ic"><i class="ph ph-info"></i></span>
               <span>Lembre-se de estar bem alimentado e levar um documento oficial com foto.</span>
             </div>
-            <button class="confirm-btn" id="confirmBtn">Confirmar Agendamento</button>
+            <button class="confirm-btn" id="confirmBtn" disabled>Confirmar Agendamento</button>
           </div>
 
           <div class="promo-card">

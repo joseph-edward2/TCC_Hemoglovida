@@ -56,6 +56,10 @@ class LoginController extends Controller
             'reenvios' => 0,
         ]);
 
+        if (app()->isLocal()) {
+            return response()->json(['data' => ['validade_segundos' => config('hemoglovida.codigo_login.validade_segundos')]]);
+        }
+
         Mail::to($doador->email_doador)->send(new CodigoAcessoDoadorMail($codigo, $doador->nome_doador));
 
         return response()->json([
@@ -77,7 +81,8 @@ class LoginController extends Controller
             throw MensagensDoador::erroValidacao('codigo', MensagensDoador::CODIGO_INVALIDO);
         }
 
-        if (! Hash::check((string) $request->input('codigo'), $desafio['hash'])) {
+        $confirmacaoLocal = app()->isLocal();
+        if (! $confirmacaoLocal && ! Hash::check((string) $request->input('codigo'), $desafio['hash'])) {
             $desafio['tentativas']++;
             $request->session()->put('doador_login_desafio', $desafio);
 
@@ -93,7 +98,8 @@ class LoginController extends Controller
         }
 
         $doador = Doador::query()->findOrFail($desafio['doador_id']);
-        AuditoriaSegurancaDoador::registrar('doador.login.codigo_verificado', 'ok', $doador, $request);
+        $evento = $confirmacaoLocal ? 'doador.login.confirmacao_local' : 'doador.login.codigo_verificado';
+        AuditoriaSegurancaDoador::registrar($evento, 'ok', $doador, $request);
         Auth::guard('doador')->login($doador);
         $request->session()->put('doador_senha_carimbo', $doador->getAuthPassword());
         $request->session()->forget('doador_login_desafio');
@@ -104,6 +110,8 @@ class LoginController extends Controller
 
     public function reenviarCodigo(Request $request): JsonResponse
     {
+        abort_if(app()->isLocal(), 404);
+
         $desafio = $this->desafioAtivo($request);
 
         if ($desafio === null) {

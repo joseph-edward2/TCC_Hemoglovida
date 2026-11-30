@@ -582,36 +582,30 @@
   color: var(--ink-soft);
 }
 
-.doc-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.doc-btn {
-  white-space: nowrap;
-}
-
-.doc-arrow {
-  background: none;
-  border: 1px solid #ddd;
+.btn-confirm-sm {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: none;
   border-radius: 6px;
-  width: 34px;
-  height: 34px;
-  font-size: 16px;
+  background-color: var(--brand);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
   font-family: inherit;
-  color: var(--ink-soft);
+  white-space: nowrap;
   cursor: pointer;
+  transition: filter 0.2s;
 }
 
-.doc-arrow:hover {
-  background-color: var(--brand-light);
-  color: var(--brand);
-  border-color: var(--brand-light);
+.btn-confirm-sm:enabled:hover {
+  filter: brightness(0.9);
 }
 
-.doc-arrow[hidden] {
-  display: none;
+.btn-confirm-sm:disabled {
+  background-color: var(--input-bg);
+  color: var(--ink-soft);
+  cursor: not-allowed;
 }
 
 .hemo-option__status--sem-estoque {

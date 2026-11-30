@@ -22,10 +22,12 @@ class UpdateAgendamentoRequest extends FormRequest
      */
     public function rules(): array
     {
+        $gestao = $this->route('agendamento')->atendimento()->exists();
+
         return [
-            'id_evento' => ['sometimes', 'required_with:cnes_hem', 'integer', Rule::exists('eventos', 'id')],
-            'cnes_hem' => ['sometimes', 'required_with:id_evento', 'string', 'size:7', Rule::exists('hemocentros', 'cnes')],
-            'data_hora_agendamento' => ['sometimes', 'date', 'after:now'],
+            'id_evento' => ['required_with:cnes_hem', 'integer', $gestao ? Rule::exists('evento', 'id_evento') : Rule::exists('eventos', 'id')],
+            'cnes_hem' => ['required_with:id_evento', 'string', 'size:7', $gestao ? Rule::exists('hemocentro', 'cnes_hem') : Rule::exists('hemocentros', 'cnes')],
+            'data_hora_agendamento' => $gestao ? ['sometimes', 'string', 'date'] : ['sometimes', 'date', 'after:now'],
         ];
     }
 }

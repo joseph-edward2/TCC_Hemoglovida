@@ -6,6 +6,7 @@ use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 uses(LazilyRefreshDatabase::class);
 
@@ -51,6 +52,27 @@ test('mostra os pedidos, as etapas e os totais do hemocentro nas duas formas de 
     expect($pagina->querySelector("#recentList #detalhes-{$entregue} a")->getAttribute('href'))->toBe(url('/storage/requisicoes/local.pdf'));
     expect($pagina->querySelector("#recentList #detalhes-{$pendente}")->textContent)->toContain('Não informado');
 })->with(['hemocentro', 'funcionario']);
+
+test('abre a requisição privada em outra aba pelo botão nos detalhes do pedido', function (string $arquivo) {
+    Storage::fake('local');
+    $pdf = "%PDF-1.4\n%%EOF";
+    Storage::disk('local')->put($arquivo, $pdf);
+    $funcionario = Funcionario::factory()->create();
+    $pedido = jonesCriarPedidoHospitalar($funcionario, ['url_requisicao_transfusao_ped' => $arquivo]);
+    $url = route('gestao.hemocentro.pedidos.requisicao', $pedido);
+
+    $pagina = $this->actingAs($funcionario, 'funcionario')->get(route('gestao.hemocentro.pedidos'))->assertOk();
+    $modal = HTMLDocument::createFromString($pagina->getContent(), LIBXML_NOERROR)->querySelector("#detalhes-{$pedido}");
+    expect($modal->querySelector('iframe, embed, object'))->toBeNull();
+    $botao = $modal->querySelector('a');
+    expect($botao->textContent)->toBe('Ver requisição');
+    expect($botao->getAttribute('target'))->toBe('_blank');
+    expect($botao->getAttribute('href'))->toBe($url);
+    $this->get($url)->assertOk()->assertHeader('Content-Type', 'application/pdf')
+        ->assertHeader('Content-Disposition', "inline; filename=requisicao-{$pedido}.pdf")->assertStreamedContent($pdf);
+
+    $this->actingAs(Funcionario::factory()->create(), 'funcionario')->get($url)->assertNotFound();
+})->with(['requisicoes/00000000000001/9105.pdf', 'requisicoes-pedido/assinado.pdf', 'requisicoes/pedido-anterior.pdf']);
 
 test('combina os três filtros e carrega a próxima página da lista na ordem dos protocolos', function (string $urgencia, string $lista) {
     $funcionario = Funcionario::factory()->create();

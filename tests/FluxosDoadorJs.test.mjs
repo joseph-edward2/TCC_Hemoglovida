@@ -4,6 +4,10 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 
 await import(new URL('../public/js/usuario/api.js', import.meta.url).href);
+for (const nome of ['validators', 'masks']) {
+  const arquivo = new URL(`../public/js/usuario/${nome}.js`, import.meta.url);
+  vm.runInThisContext(readFileSync(arquivo, 'utf8'), { filename: arquivo.pathname });
+}
 
 class Elemento {
   constructor(id = '') {
@@ -113,29 +117,6 @@ function respostaJson(dados, status = 200) {
   };
 }
 
-function validadoresValidos() {
-  const nomes = [
-    'validarNome',
-    'validarEmail',
-    'validarCpf',
-    'validarTelefone',
-    'validarDataNascimento',
-    'validarTipoSanguineo',
-    'validarGenero',
-    'validarTermos',
-    'validarSenha',
-    'validarConfirmacaoSenha',
-  ];
-
-  nomes.forEach((nome) => {
-    globalThis[nome] = () => ({ valido: true, mensagem: '' });
-  });
-
-  globalThis.bindCpfMask ||= () => {};
-  globalThis.bindDateMask ||= () => {};
-  globalThis.bindPhoneMask ||= () => {};
-}
-
 function ambiente({ elementos = {}, seletores = {}, respostas = [], search = '' } = {}) {
   const mapa = new Map();
   const chamadas = {
@@ -143,7 +124,6 @@ function ambiente({ elementos = {}, seletores = {}, respostas = [], search = '' 
     alertas: [],
     redirecionamentos: [],
     recargas: [],
-    erros: [],
     observados: [],
     observadores: [],
     respostas,
@@ -243,11 +223,6 @@ function ambiente({ elementos = {}, seletores = {}, respostas = [], search = '' 
     disconnect() { this.desconectado = true; }
     disparar() { this.callback([]); }
   };
-  globalThis.mostrarErro = (input, mensagem) => {
-    chamadas.erros.push([input?.id, mensagem]);
-  };
-  globalThis.limparErro = () => {};
-  validadoresValidos();
 
   return { chamadas, documento: globalThis.document, elemento: obter, registrarSeletor };
 }
@@ -265,7 +240,6 @@ async function carregarPagina(nome) {
   const sufixo = `${Date.now()}-${Math.random()}`;
   await import(new URL(`../public/js/usuario/layout-doador.js?teste=${sufixo}`, import.meta.url).href);
   await import(new URL(`../public/js/usuario/ui.js?teste=${sufixo}`, import.meta.url).href);
-  await import(new URL(`../public/js/usuario/masks.js?teste=${sufixo}`, import.meta.url).href);
   await import(new URL(`../public/js/usuario/${nome}.js?teste=${sufixo}`, import.meta.url).href);
 
   for (const callback of globalThis.document.listeners.DOMContentLoaded ?? []) {
@@ -415,6 +389,31 @@ test('login envia identificador e abre a confirmacao', async () => {
   assert.equal(globalThis.window.location.href, 'confirmacao.html');
 });
 
+test('login mostra o erro no identificador inválido e permite corrigir e enviar', async () => {
+  const amb = ambiente({
+    elementos: { 'cpf-telefone': { value: '123' }, senha: { value: 'Senha@123' } },
+  });
+  await carregarPagina('login');
+  const form = amb.elemento('login-form');
+  const identificador = amb.elemento('cpf-telefone');
+  const erro = amb.elemento('erro-cpf-telefone');
+
+  form.dispatch('submit');
+  await esperar();
+  assert.equal(amb.chamadas.fetch.length, 0);
+  assert.equal(erro.hidden, false);
+  assert.equal(identificador.getAttribute('aria-describedby'), erro.id);
+  assert.equal(erro.textContent, 'Informe um CPF ou telefone válido.');
+
+  identificador.value = '52998224725';
+  identificador.dispatch('input');
+  form.dispatch('submit');
+  await esperar();
+  assert.equal(erro.hidden, true);
+  assert.equal(amb.chamadas.fetch.length, 1);
+  assert.equal(globalThis.window.location.href, 'confirmacao.html');
+});
+
 test('confirmacao envia o codigo de seis digitos', async () => {
   const amb = ambiente({
     elementos: {
@@ -467,6 +466,30 @@ test('confirmacao reenvia o codigo', async () => {
 
   const [url] = amb.chamadas.fetch[0];
   assert.equal(url, '/api/v1/doador/login/codigo/reenviar');
+});
+
+test('confirmacao exige seis dígitos e preserva zeros iniciais', async () => {
+  const campos = ['codigo-1', 'codigo-2', 'codigo-3', 'codigo-4', 'codigo-5', 'codigo-6'];
+  const amb = ambiente({ seletores: { '.code-input': campos } });
+  await carregarPagina('confirmacao');
+  const form = amb.elemento('confirmacao-form');
+  campos.forEach((id, indice) => {
+    const campo = amb.elemento(id);
+    campo.value = '00004a'[indice];
+    campo.dispatch('input');
+  });
+  form.dispatch('submit');
+  assert.equal(amb.chamadas.fetch.length, 0);
+  assert.equal(amb.elemento('erro-codigo').hidden, false);
+
+  amb.elemento('codigo-6').value = '2';
+  form.dispatch('submit');
+  await esperar();
+
+  const [url, opcoes] = amb.chamadas.fetch[0];
+  assert.equal(url, '/api/v1/doador/login/codigo');
+  assert.deepEqual(JSON.parse(opcoes.body), { codigo: '000042' });
+  assert.equal(globalThis.window.location.href, 'dashboard.html');
 });
 
 test('recuperar senha envia o e-mail e inicia a contagem', async () => {

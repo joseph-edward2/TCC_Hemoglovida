@@ -267,6 +267,11 @@ test('o envio do hemocentro cria bolsas em trânsito e permite confirmar a chega
         ->assertJsonPath('entrega_parcial', false)
         ->assertJsonPath('pedido.status_ped', 'entregue');
 
+    $this->assertDatabaseHas('pedido', [
+        'id_ped' => $pedido->id_ped,
+        'data_hora_recebimento_ped' => now()->toDateTimeString(),
+    ]);
+
     $this->assertDatabaseHas('bolsa_sangue', [
         'id_ped' => $pedido->id_ped,
         'quant_bolsa' => 1,

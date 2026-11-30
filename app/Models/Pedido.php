@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pedido extends Model
@@ -54,6 +55,7 @@ class Pedido extends Model
             'tipo_sanguineo_ped' => TipoSanguineo::class,
             'data_hora_envio_ped' => 'datetime',
             'data_hora_entrega_ped' => 'datetime',
+            'data_hora_recebimento_ped' => 'datetime',
         ];
     }
 
@@ -75,6 +77,19 @@ class Pedido extends Model
     public function bolsas(): HasMany
     {
         return $this->hasMany(BolsaSangue::class, 'id_ped', 'id_ped');
+    }
+
+    public function lotesReservados(): BelongsToMany
+    {
+        return $this->belongsToMany(BolsaSangue::class, 'pedido_bolsa', 'id_ped', 'isbt')
+            ->withPivot('quantidade');
+    }
+
+    public function temEnvioSomenteReservado(): bool
+    {
+        return $this->status_ped === StatusPedido::Enviado
+            && ! $this->bolsas()->exists()
+            && $this->lotesReservados()->exists();
     }
 
     #[Scope]

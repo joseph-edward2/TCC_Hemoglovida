@@ -32,6 +32,7 @@ const nomeArquivo = document.getElementById('nomeArquivo');
 const metaArquivo = document.getElementById('metaArquivo');
 
 const overlayChegada = document.getElementById('overlayChegada');
+const acaoConfirmarChegada = document.getElementById('acaoConfirmarChegada');
 const btnFecharChegada = document.getElementById('btnFecharChegada');
 const resumoChegadaEl = document.getElementById('resumoChegada');
 const listaBolsasChegadaEl = document.getElementById('listaBolsasChegada');
@@ -48,10 +49,9 @@ const urls = {
 };
 
 const tiposValidos = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
-const modosDoc = new Map();
 
 let paginaAtual = 1;
-let pedidoSelecionado = null;
+let conferenciaAtual = null;
 let hemocentroSelecionado = '';
 let temporizadorHemocentros = null;
 let hemocentrosCache = [];
@@ -415,65 +415,26 @@ function criarTimeline(pedido) {
   celula.appendChild(timeline);
   celula.appendChild(criarElemento('span', 'timeline__label', pedido.status_label));
 
+  const confirmar = acaoConfirmarChegada.content.firstElementChild.cloneNode(true);
+  confirmar.disabled = pedido.status_ped !== 'enviado';
+  confirmar.addEventListener('click', function () { abrirModalChegada(pedido, confirmar); });
+  celula.appendChild(confirmar);
+
   return celula;
 }
 
-function abrirPdf(pedido) {
-  if (!pedido.url_requisicao) return;
-
-  window.open(pedido.url_requisicao, '_blank', 'noopener');
-}
-
-function criarAcoesDoc(pedido) {
-  const celula = criarElemento('td', 'doc-cell');
-  const acoes = criarElemento('div', 'doc-actions');
-  const botao = criarElemento('button', 'btn-outline-sm doc-btn');
-  const seta = criarElemento('button', 'doc-arrow');
-
-  botao.type = 'button';
-  seta.type = 'button';
-  seta.setAttribute('aria-label', 'Alternar entre confirmar chegada e ver PDF');
-
-  let modo = modosDoc.get(pedido.id_ped) || (pedido.pode_confirmar_chegada ? 'confirmar' : 'pdf');
-
-  function atualizarAcoes() {
-    const podeAlternar = pedido.pode_confirmar_chegada;
-
-    seta.hidden = !podeAlternar;
-    botao.disabled = false;
-
-    if (modo === 'confirmar' && podeAlternar) {
-      botao.textContent = 'Confirmar chegada';
-      seta.textContent = '→';
-      botao.onclick = function () { abrirModalChegada(pedido); };
-      return;
-    }
-
-    if (pedido.tem_requisicao) {
-      botao.textContent = 'Ver PDF';
-      botao.onclick = function () { abrirPdf(pedido); };
-      seta.textContent = '←';
-      return;
-    }
-
-    botao.textContent = 'Sem PDF';
-    botao.disabled = true;
-    botao.onclick = null;
+function criarDocumento(pedido) {
+  const celula = criarElemento('td', '');
+  if (!pedido.url_requisicao) {
+    celula.textContent = 'Sem PDF';
+    return celula;
   }
 
-  seta.addEventListener('click', function () {
-    if (!pedido.pode_confirmar_chegada) return;
-
-    modo = modo === 'confirmar' ? 'pdf' : 'confirmar';
-    modosDoc.set(pedido.id_ped, modo);
-    atualizarAcoes();
-  });
-
-  atualizarAcoes();
-  acoes.appendChild(botao);
-  acoes.appendChild(seta);
-  celula.appendChild(acoes);
-
+  const documento = criarElemento('a', 'btn-outline-sm', 'Ver PDF');
+  documento.href = pedido.url_requisicao;
+  documento.target = '_blank';
+  documento.rel = 'noreferrer';
+  celula.appendChild(documento);
   return celula;
 }
 
@@ -515,7 +476,7 @@ function renderizarPedidos(dados) {
     linha.appendChild(urgenciaCelula);
 
     linha.appendChild(criarTimeline(pedido));
-    linha.appendChild(criarAcoesDoc(pedido));
+    linha.appendChild(criarDocumento(pedido));
 
     listaPedidosEl.appendChild(linha);
   });
@@ -563,7 +524,7 @@ function renderizarPaginacao(dados) {
   adicionarBotao('›', paginaAtual + 1, 'paginacao__botao--nav', paginaAtual >= totalPaginas);
 }
 
-async function carregarPedidos(pagina) {
+async function carregarPedidos(pagina, mensagem) {
   paginaAtual = Number(pagina) || 1;
 
   try {
@@ -580,24 +541,28 @@ async function carregarPedidos(pagina) {
       atualizadoEl.textContent = 'Atualizado às ' + formatarHora(resumo.atualizado_em);
     }
 
-    if (msgMonitorEl) msgMonitorEl.hidden = true;
+    if (mensagem) {
+      mostrarMensagem(msgMonitorEl, mensagem, 'success');
+    } else if (msgMonitorEl) {
+      msgMonitorEl.hidden = true;
+    }
   } catch (erro) {
     if (msgMonitorEl) mostrarMensagem(msgMonitorEl, erro.message, 'error');
   }
 }
 
 function fecharModalChegada() {
-  if (!overlayChegada) return;
+  if (!conferenciaAtual || btnFecharChegada.disabled) return;
 
   overlayChegada.classList.remove('show');
   overlayChegada.hidden = true;
-  pedidoSelecionado = null;
+  conferenciaAtual.botaoOrigem.focus();
+  conferenciaAtual = null;
 }
 
-async function abrirModalChegada(pedido) {
-  if (!overlayChegada) return;
-
-  pedidoSelecionado = pedido;
+async function abrirModalChegada(pedido, botaoOrigem) {
+  const conferencia = { pedido, botaoOrigem };
+  conferenciaAtual = conferencia;
 
   if (resumoChegadaEl) {
     resumoChegadaEl.textContent = 'Pedido ' + pedido.id_ped
@@ -608,26 +573,37 @@ async function abrirModalChegada(pedido) {
   limpar(listaBolsasChegadaEl);
 
   if (msgChegadaEl) msgChegadaEl.hidden = true;
-  if (conferiBolsasEl) conferiBolsasEl.checked = false;
-  if (btnConfirmarRecebimento) btnConfirmarRecebimento.disabled = true;
+  conferiBolsasEl.checked = false;
+  conferiBolsasEl.disabled = true;
+  btnConfirmarRecebimento.disabled = true;
 
   overlayChegada.hidden = false;
   overlayChegada.classList.add('show');
+  btnFecharChegada.focus();
 
   try {
     const url = urls.bolsas.replace('__ID__', String(pedido.id_ped));
     const bolsas = await buscarDaAPI(url);
 
+    if (conferenciaAtual !== conferencia) return;
+
     if (bolsas.length === 0) {
+      const todasRecebidas = pedido.bolsas_recebidas > 0 && pedido.bolsas_recebidas >= pedido.quant_ped;
       listaBolsasChegadaEl.appendChild(
-        criarElemento('li', 'modal__bolsa-vazia', 'Nenhuma bolsa em trânsito para este pedido.'),
+        criarElemento('li', 'modal__bolsa-vazia', todasRecebidas
+          ? 'Todas as bolsas já constam como recebidas. Confirme a chegada para concluir o pedido.'
+          : 'Nenhuma bolsa em trânsito para este pedido.'),
       );
+      conferiBolsasEl.disabled = !todasRecebidas;
       return;
     }
 
     bolsas.forEach(function (bolsa) {
       const item = criarElemento('li', 'modal__bolsa');
-      item.appendChild(criarElemento('strong', '', bolsa.isbt_formatado));
+      const identificacao = bolsa.quantidade_reservada
+        ? 'Lote ' + bolsa.isbt_formatado + ' · ' + bolsa.quantidade_reservada + ' unid.'
+        : bolsa.isbt_formatado;
+      item.appendChild(criarElemento('strong', '', identificacao));
       item.appendChild(criarElemento(
         'span',
         '',
@@ -636,8 +612,9 @@ async function abrirModalChegada(pedido) {
       ));
       listaBolsasChegadaEl.appendChild(item);
     });
+    conferiBolsasEl.disabled = false;
   } catch (erro) {
-    if (msgChegadaEl) mostrarMensagem(msgChegadaEl, erro.message, 'error');
+    if (conferenciaAtual === conferencia) mostrarMensagem(msgChegadaEl, erro.message, 'error');
   }
 }
 
@@ -802,29 +779,30 @@ if (overlayChegada) {
 
 if (btnConfirmarRecebimento) {
   btnConfirmarRecebimento.addEventListener('click', async function () {
-    if (!pedidoSelecionado) return;
+    if (!conferenciaAtual || conferiBolsasEl.disabled || !conferiBolsasEl.checked) return;
 
     const botao = btnConfirmarRecebimento;
-    const url = urls.confirmar.replace('__ID__', String(pedidoSelecionado.id_ped));
+    const url = urls.confirmar.replace('__ID__', String(conferenciaAtual.pedido.id_ped));
     const restaurar = iniciarCarregamento(botao, 'Confirmando…');
+    conferiBolsasEl.disabled = true;
+    btnFecharChegada.disabled = true;
 
+    let resposta;
     try {
-      const resposta = await enviarParaAPI(url, {}, 'POST');
-      const mensagem = resposta.entrega_parcial
-        ? 'Chegada parcial registrada. Ainda faltam bolsas para concluir o pedido.'
-        : 'Chegada confirmada e pedido finalizado.';
-      const idPedido = pedidoSelecionado.id_ped;
-
-      fecharModalChegada();
-      modosDoc.delete(idPedido);
-
-      if (msgMonitorEl) mostrarMensagem(msgMonitorEl, mensagem, 'success');
-      await carregarPedidos(paginaAtual);
+      resposta = await enviarParaAPI(url, {}, 'POST');
     } catch (erro) {
       if (msgChegadaEl) mostrarMensagem(msgChegadaEl, erro.message, 'error');
+      return;
     } finally {
       restaurar();
+      conferiBolsasEl.disabled = false;
+      btnFecharChegada.disabled = false;
     }
+
+    fecharModalChegada();
+    await carregarPedidos(paginaAtual, resposta.entrega_parcial
+      ? 'Chegada parcial registrada. Ainda faltam bolsas para concluir o pedido.'
+      : 'Chegada confirmada e pedido finalizado.');
   });
 }
 

@@ -137,6 +137,32 @@ test('login falha com mensagem unica para usuario inexistente e senha errada', f
     Mail::assertNothingSent();
 });
 
+test('no ambiente local qualquer código de seis dígitos conclui o login iniciado com senha', function () {
+    $payload = cadastroPayload();
+    $this->postJson('/api/v1/doador/cadastro', $payload)->assertCreated();
+    $this->app->detectEnvironment(fn (): string => 'local');
+    $this->withSession(['_token' => 'csrf-local'])->withHeader('X-CSRF-TOKEN', 'csrf-local');
+    Mail::fake();
+
+    $this->postJson('/api/v1/doador/login/codigo', ['codigo' => '000042'])->assertUnprocessable();
+    $this->postJson('/api/v1/doador/login', [
+        'identificador' => $payload['cpf_doador'],
+        'senha_doador' => $payload['senha_doador'],
+    ])->assertOk();
+    Mail::assertNothingSent();
+    $this->get(route('usuario.confirmacao'))->assertOk()->assertSee('Digite qualquer código de 6 dígitos');
+    foreach (['12345', '1234567', '12345a'] as $invalido) {
+        $this->postJson('/api/v1/doador/login/codigo', ['codigo' => $invalido])
+            ->assertUnprocessable()->assertInvalid(['codigo' => 'O código deve conter exatamente 6 dígitos.']);
+    }
+    $this->assertGuest('doador');
+
+    $this->postJson('/api/v1/doador/login/codigo', ['codigo' => '000042'])
+        ->assertOk()->assertJsonPath('data.nome_doador', $payload['nome_doador'])
+        ->assertSessionMissing('doador_login_desafio');
+    $this->assertAuthenticated('doador');
+});
+
 test('codigo correto autentica e limpa desafio', function () {
     $this->postJson('/api/v1/doador/cadastro', cadastroPayload())->assertCreated();
     Mail::fake();
@@ -145,7 +171,11 @@ test('codigo correto autentica e limpa desafio', function () {
         'senha_doador' => 'Senha@123',
     ])->assertOk();
 
-    $this->postJson('/api/v1/doador/login/codigo', ['codigo' => codigoEnviado()])
+    $codigo = codigoEnviado();
+    $incorreto = $codigo === '000000' ? '111111' : '000000';
+    $this->postJson('/api/v1/doador/login/codigo', ['codigo' => $incorreto])->assertUnprocessable();
+    $this->assertGuest('doador');
+    $this->postJson('/api/v1/doador/login/codigo', ['codigo' => $codigo])
         ->assertOk()
         ->assertJsonPath('data.nome_doador', 'Maria da Silva');
 

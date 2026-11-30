@@ -1,220 +1,147 @@
-const monthNames = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-  const dows = ["Dom","Seg","Ter","Qua","Qui","Sex","Sab"];
+(() => {
+  const byId = (id) => document.getElementById(id);
+  const params = new URLSearchParams(window.location.search);
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+  const month = new Date(today.slice(0, 7) + '-01T12:00:00');
+  const confirmButton = byId('confirmBtn');
+  let center = params.get('cnes');
+  let availability = null;
+  let selectedDate = null;
+  let selectedTime = null;
+  let loading = false;
+  let submitting = false;
 
-  const primeiraDataDisponivel = new Date();
-  primeiraDataDisponivel.setDate(primeiraDataDisponivel.getDate() + 1);
-
-  let viewYear = primeiraDataDisponivel.getFullYear();
-  let viewMonth = primeiraDataDisponivel.getMonth();
-  let selectedDay = primeiraDataDisponivel.getDate();
-  let selectedTime = "09:30";
-  let eventoDisponivel = null;
-
-  // Days considered unavailable within the month (weekdays highlighted differently in mock: e.g. Sun & day 24 unavailable)
-  function isUnavailable(day, weekday){
-    if(weekday === 0) return true; // Sundays unavailable
-    return false;
+  function monthKey() {
+    return month.getFullYear() + '-' + String(month.getMonth() + 1).padStart(2, '0');
   }
 
-  const slotsData = ["08:00","09:30","11:00","13:00","14:00","15:30","16:00","17:30"];
-  const disabledSlots = ["13:00"];
-
-  function buildCalendar(){
-    const grid = document.getElementById('calGrid');
-    grid.innerHTML = "";
-    document.getElementById('calTitle').textContent = `${monthNames[viewMonth]} ${viewYear}`;
-
-    dows.forEach(d=>{
-      const el = document.createElement('div');
-      el.className = 'dow';
-      el.textContent = d;
-      grid.appendChild(el);
-    });
-
-    const firstDate = new Date(viewYear, viewMonth, 1);
-    const startWeekday = firstDate.getDay();
-    const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
-    const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
-
-    // leading muted days
-    for(let i=startWeekday-1; i>=0; i--){
-      const el = document.createElement('div');
-      el.className = 'day-cell muted';
-      el.textContent = daysInPrevMonth - i;
-      grid.appendChild(el);
+  function cell(label, className, onClick) {
+    const element = document.createElement(onClick ? 'button' : 'span');
+    element.className = className;
+    element.textContent = label;
+    if (onClick) {
+      element.type = 'button';
+      element.addEventListener('click', onClick);
     }
+    return element;
+  }
 
-    for(let day=1; day<=daysInMonth; day++){
-      const weekday = new Date(viewYear, viewMonth, day).getDay();
-      const el = document.createElement('div');
-      el.className = 'day-cell';
-      el.dataset.day = day;
-
-      const unavailable = isUnavailable(day, weekday);
-      if(!unavailable){
-        el.classList.add('available');
-        el.innerHTML = `${day}<span class="dot"></span>`;
-        el.addEventListener('click', ()=>{
-          selectedDay = day;
-          updateSelection();
-        });
-      } else {
-        el.textContent = day;
+  function render() {
+    const days = availability?.dias ?? {};
+    byId('calTitle').textContent = month.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    const calendar = byId('calGrid');
+    calendar.replaceChildren(...['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(day => cell(day, 'dow')));
+    for (let i = 0; i < month.getDay(); i++) {
+      calendar.append(cell('', 'day-cell muted'));
+    }
+    const lastDay = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    for (let day = 1; day <= lastDay; day++) {
+      const date = monthKey() + '-' + String(day).padStart(2, '0');
+      if (!days[date]) {
+        calendar.append(cell(day, 'day-cell'));
+        continue;
       }
-      grid.appendChild(el);
+      const button = cell(day, 'day-cell available', () => {
+        selectedDate = date;
+        selectedTime = null;
+        render();
+      });
+      button.classList.toggle('selected', date === selectedDate);
+      button.append(cell('', 'dot'));
+      calendar.append(button);
     }
 
-    // trailing to complete grid to full weeks
-    const totalCells = startWeekday + daysInMonth;
-    const remainder = totalCells % 7;
-    if(remainder !== 0){
-      for(let i=1; i<=7-remainder; i++){
-        const el = document.createElement('div');
-        el.className = 'day-cell muted';
-        el.textContent = i;
-        grid.appendChild(el);
-      }
+    const slots = byId('slotsGrid');
+    slots.replaceChildren();
+    for (const time of Object.keys(days[selectedDate] ?? {})) {
+      const button = cell(time, 'slot', () => {
+        selectedTime = time;
+        render();
+      });
+      button.classList.toggle('selected', time === selectedTime);
+      slots.append(button);
     }
-    updateSelection();
-  }
-
-  function buildSlots(){
-    const grid = document.getElementById('slotsGrid');
-    grid.innerHTML = "";
-    slotsData.forEach(t=>{
-      const el = document.createElement('div');
-      el.className = 'slot';
-      el.textContent = t;
-      if(disabledSlots.includes(t)){
-        el.classList.add('disabled');
-      } else {
-        el.addEventListener('click', ()=>{
-          selectedTime = t;
-          updateSelection();
-        });
-      }
-      grid.appendChild(el);
-    });
-    updateSelection();
-  }
-
-  function updateSelection(){
-    document.querySelectorAll('.day-cell.available').forEach(el=>{
-      el.classList.toggle('selected', Number(el.dataset.day) === selectedDay);
-    });
-    document.querySelectorAll('.slot:not(.disabled)').forEach(el=>{
-      el.classList.toggle('selected', el.textContent === selectedTime);
-    });
-
-    document.getElementById('summaryDate').textContent =
-      `${String(selectedDay).padStart(2,'0')} de ${monthNames[viewMonth]} de ${viewYear}`;
-    document.getElementById('summaryTime').textContent = selectedTime;
-  }
-
-  document.getElementById('prevMonth').addEventListener('click', ()=>{
-    viewMonth--; if(viewMonth<0){ viewMonth=11; viewYear--; }
-    selectedDay = 1;
-    buildCalendar();
-  });
-  document.getElementById('nextMonth').addEventListener('click', ()=>{
-    viewMonth++; if(viewMonth>11){ viewMonth=0; viewYear++; }
-    selectedDay = 1;
-    buildCalendar();
-  });
-
-  // Confirm -> mostra a confirmação para qualquer dia disponível selecionado.
-  const overlay = document.getElementById('overlay');
-  const modalIcon = document.getElementById('modalIcon');
-  const modalTitle = document.getElementById('modalTitle');
-  const modalText = document.getElementById('modalText');
-
-  const MODAL_CONTENT = {
-    success: {
-      icon: '<i class="ph-fill ph-check-circle"></i>',
-      iconClass: 'success',
-      title: 'Agendamento feito',
-      text: 'Agendamento realizado, se cuide até a data da doação!'
-    },
-    error: {
-      icon: '<i class="ph ph-warning-circle"></i>',
-      iconClass: '',
-      title: 'Não foi possível concluir',
-      text: 'Tente novamente em alguns instantes.'
+    if (!slots.childElementCount) {
+      slots.textContent = loading ? 'Carregando horários…' : 'Nenhum horário disponível neste mês.';
     }
-  };
 
-  function showModal(type){
-    const content = MODAL_CONTENT[type];
-    modalIcon.innerHTML = content.icon;
-    modalIcon.className = 'modal-icon' + (content.iconClass ? ' ' + content.iconClass : '');
-    modalTitle.textContent = content.title;
-    modalText.textContent = content.text;
-    overlay.classList.add('show');
+    document.querySelector('.location-info h3').textContent = availability?.hemocentro ?? (loading ? 'Carregando hemocentro…' : 'Nenhuma agenda disponível');
+    document.querySelector('.location-info p').textContent = availability?.endereco ?? '';
+    byId('summaryCenter').textContent = availability?.hemocentro ?? '—';
+    byId('summaryDate').textContent = selectedDate
+      ? new Date(selectedDate + 'T12:00:00').toLocaleDateString('pt-BR', { dateStyle: 'long' }) : '—';
+    byId('summaryTime').textContent = selectedTime ?? '—';
+    confirmButton.disabled = loading || submitting || !days[selectedDate]?.[selectedTime];
+    byId('prevMonth').disabled = loading || submitting || monthKey() <= today.slice(0, 7);
+    byId('nextMonth').disabled = loading || submitting;
   }
 
-  function dataHoraSelecionada(){
-    const mes = String(viewMonth + 1).padStart(2, '0');
-    const dia = String(selectedDay).padStart(2, '0');
-
-    return `${viewYear}-${mes}-${dia} ${selectedTime}:00`;
+  function showResult(success, message) {
+    const icon = byId('modalIcon');
+    icon.className = success ? 'modal-icon success' : 'modal-icon';
+    icon.innerHTML = success ? '<i class="ph-fill ph-check-circle"></i>' : '<i class="ph ph-warning-circle"></i>';
+    byId('modalTitle').textContent = success ? 'Agendamento feito' : 'Não foi possível concluir';
+    byId('modalText').textContent = message;
+    byId('overlay').classList.add('show');
   }
 
-  function mostrarErro(mensagem){
-    MODAL_CONTENT.error.text = mensagem;
-    showModal('error');
-  }
-
-  async function carregarDisponibilidade(){
+  async function loadMonth() {
+    const query = new URLSearchParams({ mes: monthKey() });
+    if (center) query.set('cnes', center);
+    if (params.has('id_evento')) query.set('id_evento', params.get('id_evento'));
+    loading = true;
+    availability = null;
+    selectedDate = null;
+    selectedTime = null;
+    render();
     try {
-      const resposta = await globalThis.ApiDoador.request('agendamentos/disponibilidade');
-      eventoDisponivel = resposta.data;
-      document.querySelector('.location-info h3').textContent = eventoDisponivel.hemocentro;
-    } catch (erro) {
-      mostrarErro(erro?.message || 'Não há agenda disponível no momento.');
+      const response = await ApiDoador.request('agendamentos/disponibilidade?' + query);
+      availability = response.data;
+      center = availability?.cnes_hem ?? center;
+      selectedDate = Object.keys(availability?.dias ?? {})[0] ?? null;
+    } catch (error) {
+      showResult(false, error.message);
+    } finally {
+      loading = false;
+      render();
     }
   }
 
-  document.getElementById('confirmBtn').addEventListener('click', async (event)=>{
-    const botao = event.currentTarget;
-
-    if (!eventoDisponivel) {
-      mostrarErro('Não há agenda disponível no momento.');
-      return;
-    }
-
-    botao.disabled = true;
-
+  function changeMonth(offset) {
+    month.setMonth(month.getMonth() + offset);
+    loadMonth();
+  }
+  byId('prevMonth').addEventListener('click', () => changeMonth(-1));
+  byId('nextMonth').addEventListener('click', () => changeMonth(1));
+  confirmButton.addEventListener('click', async () => {
+    if (confirmButton.disabled) return;
+    const date = selectedDate;
+    const time = selectedTime;
+    submitting = true;
+    render();
     try {
-      await globalThis.ApiDoador.request('agendamentos', {
+      await ApiDoador.request('agendamentos', {
         metodo: 'POST',
         dados: {
-          id_evento: eventoDisponivel.id_evento,
-          cnes_hem: eventoDisponivel.cnes_hem,
-          data_hora_agendamento: dataHoraSelecionada(),
+          id_evento: availability.dias[date][time],
+          cnes_hem: availability.cnes_hem,
+          data_hora_agendamento: date + ' ' + time + ':00',
         },
       });
-      showModal('success');
-    } catch (erro) {
-      mostrarErro(erro?.message || 'Não foi possível salvar o agendamento.');
+      showResult(true, 'Agendamento confirmado para ' + date.split('-').reverse().join('/') + ' às ' + time + '.');
+    } catch (error) {
+      showResult(false, Object.values(error.errors ?? {}).flat()[0] ?? error.message);
     } finally {
-      botao.disabled = false;
+      submitting = false;
+      await loadMonth();
     }
   });
 
-  function closeModal(){ overlay.classList.remove('show'); }
-  document.getElementById('modalClose').addEventListener('click', closeModal);
-  document.getElementById('modalOk').addEventListener('click', closeModal);
-  overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeModal(); });
-
-  buildCalendar();
-  buildSlots();
-  carregarDisponibilidade();
-
-  // Botão "Trocar" leva para a tela de busca de hemocentro (local.html),
-  // que permite escolher outro local antes de voltar pra agendar.
-  const trocarBtn = document.querySelector(".trocar-btn");
-  if (trocarBtn) {
-    trocarBtn.addEventListener("click", () => {
-      window.location.href = "local.html";
-    });
-  }
+  const overlay = byId('overlay');
+  const close = () => overlay.classList.remove('show');
+  byId('modalClose').addEventListener('click', close);
+  byId('modalOk').addEventListener('click', close);
+  overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+  document.querySelector('.trocar-btn').addEventListener('click', () => { window.location.href = 'local.html'; });
+  loadMonth();
+})();

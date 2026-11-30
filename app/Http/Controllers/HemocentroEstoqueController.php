@@ -43,7 +43,10 @@ class HemocentroEstoqueController extends Controller
             ->whereNull('cnpj_hosp')
             ->where(function (Builder $query) use ($consultedAt): void {
                 $query->where('disponibilidade_bolsa', StatusBolsa::Disponivel->value)
-                    ->where('data_venc_bolsa', '>=', $consultedAt->toDateString())
+                    ->where(function (Builder $expiry) use ($consultedAt): void {
+                        $expiry->whereNull('data_venc_bolsa')
+                            ->orWhere('data_venc_bolsa', '>=', $consultedAt->toDateString());
+                    })
                     ->orWhere('disponibilidade_bolsa', StatusBolsa::Reservado->value)
                     ->orWhere('disponibilidade_bolsa', StatusBolsa::Reservada->value);
             });

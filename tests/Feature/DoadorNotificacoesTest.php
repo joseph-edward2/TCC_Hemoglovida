@@ -400,7 +400,6 @@ test('pedido removido pelo doador fica oculto e nao ressuscita na sincronizacao'
         'status_evento' => 'publicado',
         'cidade' => 'São Paulo',
         'uf' => 'SP',
-        'raio_km' => 25,
     ], 'id_evento');
 
     expect($servico->sincronizar('Alerta', $eventoId))->toBe(1);
@@ -436,7 +435,6 @@ test('alerta publicado aparece filtrado na api do doador', function () {
             'publico' => 'Todos os doadores',
             'status' => 'publicado',
             'cidade' => 'São Paulo',
-            'raio_km' => 25,
         ])
         ->assertSessionHasNoErrors();
 

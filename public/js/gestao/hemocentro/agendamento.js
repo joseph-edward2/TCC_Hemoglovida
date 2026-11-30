@@ -8,26 +8,9 @@
   const DIAS  = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
   const LINHA_DIA = [1, 2, 3, 4, 5, 6, 0];
 
-  const diaUtil = { open: true, start: '07:00', end: '18:00', cap: 60 };
-  let agenda;
-  try {
-    agenda = JSON.parse(document.currentScript?.dataset.agenda ?? '{}');
-  } catch {
-    agenda = {};
-  }
-  agenda = {
-    date: new Date().toISOString().slice(0, 10),
-    settings: {},
-    bookings: {},
-    revision: 0,
-    ...agenda,
-  };
+  const agenda = JSON.parse(document.currentScript.dataset.agenda);
   const state = {
-    pattern: agenda.settings?.pattern ?? [
-      { open: false, start: '00:00', end: '00:00', cap: 0 },
-      ...Array.from({ length: 5 }, () => ({ ...diaUtil })),
-      { ...diaUtil, end: '12:00', cap: 30 },
-    ],
+    pattern: agenda.settings.pattern,
     overrides: Object.fromEntries((agenda.settings?.overrides ?? []).map(({ date, ...day }) => [date, day])),
     blocked: agenda.settings?.blocked ?? [],
   };

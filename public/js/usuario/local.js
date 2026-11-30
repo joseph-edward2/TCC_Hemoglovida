@@ -82,10 +82,10 @@ listaHemocentros.addEventListener('click', (evento) => {
         return;
     }
 
-    const cartao = evento.target.closest('.center-card');
+    const cartao = evento.target.closest('.hc-card');
 
     if (cartao) {
-        hemocentroSelecionado = Number(cartao.dataset.id);
+        hemocentroSelecionado = cartao.dataset.id;
         renderizarHemocentros();
     }
 });

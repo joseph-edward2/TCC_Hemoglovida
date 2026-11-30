@@ -25,7 +25,6 @@ function alertaPersistido(Hemocentro $centro, array $dados = []): int
         'status_evento' => 'publicado',
         'cidade' => 'São Paulo',
         'uf' => 'SP',
-        'raio_km' => 25,
     ], 'id_evento');
 }
 
@@ -49,13 +48,13 @@ test('sincroniza alerta publicado para doadores compativeis com preferencia ativ
 
     $dados = Notificacao::query()->sole()->dados;
 
-    expect($dados)->toHaveKeys(['evento_id', 'tipo_sanguineo', 'urgencia', 'cidade', 'uf', 'raio_km', 'expira_em'])
+    expect($dados)->toHaveKeys(['evento_id', 'tipo_sanguineo', 'urgencia', 'cidade', 'uf', 'expira_em'])
+        ->not->toHaveKey('raio_km')
         ->and($dados['evento_id'])->toBe($eventoId)
         ->and($dados['tipo_sanguineo'])->toBe('O+')
         ->and($dados['urgencia'])->toBe('critico')
         ->and($dados['cidade'])->toBe('São Paulo')
         ->and($dados['uf'])->toBe('SP')
-        ->and($dados['raio_km'])->toBe(25)
         ->and($dados['instituicao'])->toBe('Hemocentro Central')
         ->and($dados['doadores_atuais'])->toBe(0)
         ->and(array_key_exists('cpf', $dados))->toBeFalse();

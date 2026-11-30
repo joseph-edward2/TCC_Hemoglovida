@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 
 class PedidosHospitalService
 {
-    public function __construct(private readonly EstoqueHospitalService $estoque) {}
+    public function __construct(private readonly EnvioBolsasReservadas $envio) {}
 
     /**
      * @return array<string, int|string>
@@ -59,6 +59,8 @@ class PedidosHospitalService
         $paginacao = Pedido::query()
             ->doHospital($cnpjHosp)
             ->with('hemocentro')
+            ->withExists('bolsas')
+            ->withSum('lotesReservados as bolsas_reservadas', 'pedido_bolsa.quantidade')
             ->withSum([
                 'bolsas as bolsas_recebidas' => fn (Builder $query): Builder => $query
                     ->where('cnpj_hosp', $cnpjHosp)
@@ -172,6 +174,17 @@ class PedidosHospitalService
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            abort_if($pedidoBloqueado->status_ped === StatusPedido::Entregue, 409, 'Não há bolsas em trânsito para confirmar.');
+            abort_if(
+                $pedidoBloqueado->status_ped !== StatusPedido::Enviado,
+                422,
+                'Só é possível confirmar a chegada de um pedido enviado.',
+            );
+
+            if ($pedidoBloqueado->temEnvioSomenteReservado()) {
+                $this->envio->enviar($pedidoBloqueado);
+            }
+
             /** @var Collection<int, BolsaSangue> $bolsas */
             $bolsas = BolsaSangue::query()
                 ->doHospital($cnpjHosp)
@@ -181,15 +194,8 @@ class PedidosHospitalService
                 ->lockForUpdate()
                 ->get();
 
-            abort_if($bolsas->isEmpty(), 409, 'Não há bolsas em trânsito para confirmar.');
-
-            abort_if(
-                $pedidoBloqueado->status_ped !== StatusPedido::Enviado,
-                422,
-                'Só é possível confirmar a chegada de um pedido enviado.',
-            );
-
             foreach ($bolsas as $bolsa) {
+                abort_if($bolsa->vencida, 422, 'Bolsa vencida só pode ser descartada.');
                 $bolsa->aplicarTransicao(StatusBolsa::Disponivel);
                 $bolsa->save();
             }
@@ -200,10 +206,12 @@ class PedidosHospitalService
                 ->sum('quant_bolsa');
 
             $entregaParcial = $recebidas < $pedidoBloqueado->quant_ped;
+            abort_if($bolsas->isEmpty() && ($entregaParcial || $recebidas === 0), 409, 'Não há bolsas em trânsito para confirmar.');
 
             if (! $entregaParcial) {
                 $pedidoBloqueado->status_ped = StatusPedido::Entregue->value;
                 $pedidoBloqueado->data_hora_entrega_ped = now();
+                $pedidoBloqueado->data_hora_recebimento_ped = $pedidoBloqueado->data_hora_entrega_ped;
                 $pedidoBloqueado->save();
             }
 
@@ -224,6 +232,22 @@ class PedidosHospitalService
      */
     public function bolsasEmTransitoPayload(Hospital $hospital, Pedido $pedido): array
     {
+        if ($pedido->cnpj_hosp === $hospital->cnpj_hosp && $pedido->temEnvioSomenteReservado()) {
+            return $pedido->lotesReservados()
+                ->where('bolsa_sangue.cnes_hem', $pedido->cnes_hem)
+                ->orderBy('bolsa_sangue.isbt')
+                ->with('hemocentro')
+                ->get()
+                ->map(fn (BolsaSangue $lote): array => [
+                    'isbt' => $lote->isbt,
+                    'isbt_formatado' => EstoqueHospitalService::formatarIsbt($lote->isbt),
+                    'tipo_bolsa' => strtoupper(trim((string) $lote->getRawOriginal('tipo_bolsa'))),
+                    'data_venc_bolsa' => $lote->data_venc_bolsa?->toDateString(),
+                    'origem' => EstoqueHospitalService::origem($lote),
+                    'quantidade_reservada' => (int) $lote->pivot->quantidade,
+                ])->all();
+        }
+
         return BolsaSangueResource::collection($this->bolsasEmTransito($hospital, $pedido))
             ->resolve();
     }

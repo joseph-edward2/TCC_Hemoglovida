@@ -4,6 +4,7 @@ use App\Models\Funcionario;
 use App\Models\Gestao\Hemocentro;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -13,7 +14,7 @@ function jonesCreateTriageBag(string $cnes, string $isbt, string $status = 'em_a
 {
     DB::table('bolsa_sangue')->insert([
         'isbt' => $isbt, 'cnes_hem' => $cnes, 'quant_bolsa' => 1, 'tipo_bolsa' => 'AB+',
-        'disponibilidade_bolsa' => $status, 'laudo_path' => $report, 'data_venc_bolsa' => '2026-12-31',
+        'disponibilidade_bolsa' => $status, 'laudo_path' => $report,
     ]);
 }
 
@@ -49,15 +50,21 @@ test('persiste o laudo e a decisão do funcionário e atualiza a triagem e o inv
     $this->get(route('gestao.hemocentro.triagem.laudo', 'ISBT-1'))->assertOk()->assertStreamedContent($contents);
     $this->post(route('gestao.hemocentro.triagem.anexar', 'ISBT-1'), ['laudo' => $report])->assertNotFound();
     $this->post(route('gestao.hemocentro.triagem.concluir', 'ISBT-1'), ['status' => 'reservado'])->assertSessionHasErrors('status');
+    $this->travelTo(Carbon::parse('2026-12-01 01:30:00', 'UTC'));
     $this->post(route('gestao.hemocentro.triagem.concluir', 'ISBT-1'), compact('status'))->assertRedirectToRoute('gestao.hemocentro.triagem');
     $this->post(route('gestao.hemocentro.triagem.concluir', 'ISBT-1'), ['status' => $status === 'disponivel' ? 'recusada' : 'disponivel'])->assertNotFound();
 
-    $this->assertDatabaseHas('bolsa_sangue', ['isbt' => 'ISBT-1', 'disponibilidade_bolsa' => $status]);
+    $this->assertDatabaseHas('bolsa_sangue', [
+        'isbt' => 'ISBT-1',
+        'disponibilidade_bolsa' => $status,
+        'data_venc_bolsa' => $status === 'disponivel' ? '2027-01-04' : null,
+    ]);
     $this->get(route('gestao.hemocentro.triagem'))->assertOk()->assertSeeText('Nenhuma bolsa em análise.')->assertDontSeeHtml('<div class="triage-code">ISBT-1</div>');
     $estoque = $this->get(route('gestao.hemocentro.estoque'))->assertOk();
 
     if ($status === 'disponivel') {
-        $estoque->assertSeeInOrder(['ISBT-1', $label]);
+        $estoque->assertSeeInOrder(['<div class="inventory-table">', 'ISBT-1', '04/01/2027', $label, '</tbody>'], false)
+            ->assertViewHas('stockCards', fn (array $cards): bool => $cards['AB+']['quantity'] === 1);
     } else {
         $estoque->assertDontSeeText('ISBT-1');
     }

@@ -37,7 +37,6 @@ function jonesDadosFormularioEvento(): array
         'titulo' => 'Coleta de férias', 'local' => 'Sala 2', 'mensagem' => 'Doação <especial>',
         'tipos' => ['O-', 'A+'], 'urgencia' => 'Crítica', 'publico' => 'Novos doadores',
         'inicio' => '2026-11-24', 'expiracao' => '2026-11-30', 'status' => 'rascunho',
-        'cidade' => 'São Paulo', 'raio_km' => 25,
     ];
 }
 
@@ -61,6 +60,7 @@ test('mostra os formulários e os indicadores vazios de um novo hemocentro', fun
     $center = Hemocentro::factory()->create();
     $this->actingAs($center, 'hemocentro')->get(route('gestao.hemocentro.alertas'))
         ->assertOk()->assertSeeText('Nenhum alerta cadastrado.')->assertSeeText('Nenhuma campanha cadastrada.')
+        ->assertDontSee('name="cidade"', false)->assertDontSee('name="raio_km"', false)
         ->assertSee(route('gestao.hemocentro.eventos.store', 'alerta'))->assertSee(route('gestao.hemocentro.eventos.store', 'campanha'))
         ->assertSee($center->endereco_hem)->assertViewHas('activeAlerts', 0)->assertViewHas('reached', 0)
         ->assertViewHas('responseRate', fn ($rate): bool => $rate === null);
@@ -212,36 +212,30 @@ test('calcula alcance e respostas por evento e protege os vínculos na exclusão
     $this->assertDatabaseHas('evento', ['id_evento' => $campaign, 'data_hora_evento' => '2026-11-25 01:45:32']);
 });
 
-test('alerta exige cidade e raio validos e grava a uf derivada', function () {
+test('valida a localização quando enviada e a preserva ao editar pelo formulário', function () {
     $center = Hemocentro::factory()->create();
     $this->actingAs($center, 'hemocentro');
 
     $dados = jonesDadosFormularioEvento();
-    unset($dados['cidade'], $dados['raio_km']);
-
-    $this->post(route('gestao.hemocentro.eventos.store', 'alerta'), $dados)
-        ->assertSessionHasErrors(['cidade', 'raio_km']);
 
     $this->post(route('gestao.hemocentro.eventos.store', 'alerta'), $dados + [
         'cidade' => 'Atlantida',
-        'raio_km' => 0,
-    ])->assertSessionHasErrors(['cidade', 'raio_km']);
+    ])->assertSessionHasErrors('cidade');
 
     $this->post(route('gestao.hemocentro.eventos.store', 'alerta'), $dados + [
         'cidade' => 'São Paulo',
-        'raio_km' => 25,
     ])->assertRedirectToRoute('gestao.hemocentro.alertas')->assertSessionHasNoErrors();
 
+    $id = DB::table('evento')->sole()->id_evento;
+    $this->put(route('gestao.hemocentro.eventos.update', ['alerta', $id]), $dados)
+        ->assertSessionHasNoErrors();
+
     $this->assertDatabaseHas('evento', [
+        'id_evento' => $id,
         'cidade' => 'São Paulo',
         'uf' => 'SP',
-        'raio_km' => 25,
     ]);
 
-    $this->get(route('gestao.hemocentro.alertas'))
-        ->assertOk()
-        ->assertSee('name="cidade"', false)
-        ->assertSee('name="raio_km"', false);
 });
 
 test('publicar alerta pelo painel cria pedido para doador compativel', function () {

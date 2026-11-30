@@ -40,9 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return inputs.map((input) => input.value).join('');
   }
 
-  if (inputs[0]) {
-    inputs[0].focus();
-  }
+  inputs[0]?.focus();
 
   inputs.forEach((input, index) => {
     input.addEventListener('input', () => {
@@ -117,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  botaoReenviar.addEventListener('click', async () => {
+  botaoReenviar?.addEventListener('click', async () => {
     const resposta = await globalThis.ApiDoador.enviar('login/codigo/reenviar', {
       metodo: 'POST',
       botao: botaoReenviar,

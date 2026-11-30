@@ -13,6 +13,8 @@ use Throwable;
 
 class HemocentroTriagemController extends Controller
 {
+    private const VALIDITY_DAYS_AFTER_ANALYSIS = 35;
+
     public function index(Request $request): View
     {
         $bags = $this->pendingBags($request)->orderBy('isbt')->get(['isbt', 'tipo_bolsa', 'laudo_path']);
@@ -58,7 +60,12 @@ class HemocentroTriagemController extends Controller
     {
         $status = $request->validate(['status' => ['required', 'string', 'in:disponivel,recusada']])['status'];
         $bag = $this->pendingBags($request)->where('isbt', $isbt);
-        $updated = (clone $bag)->whereNotNull('laudo_path')->update(['disponibilidade_bolsa' => $status]);
+        $changes = ['disponibilidade_bolsa' => $status];
+        if ($status === 'disponivel') {
+            $changes['data_venc_bolsa'] = now('America/Sao_Paulo')->addDays(self::VALIDITY_DAYS_AFTER_ANALYSIS)->toDateString();
+        }
+
+        $updated = (clone $bag)->whereNotNull('laudo_path')->update($changes);
 
         if ($updated === 0) {
             abort_unless($bag->exists(), 404);

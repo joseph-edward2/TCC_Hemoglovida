@@ -3,9 +3,60 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ler = (relativo) => readFileSync(resolve(raiz, relativo), 'utf8');
+
+test('o botão de chegada só abre a conferência na quarta etapa e o documento continua acessível', async () => {
+  class Elemento extends EventTarget {
+    children = [];
+    classList = { add() {} };
+    appendChild(filho) { this.children.push(filho); }
+    focus() {}
+  }
+
+  const listaPedidos = new Elemento();
+  listaPedidos.dataset = { url: '/pedidos', bolsasUrl: '/bolsas/__ID__' };
+  const elementos = {
+    listaPedidos,
+    acaoConfirmarChegada: { content: { firstElementChild: { cloneNode: () => new Elemento() } } },
+    overlayChegada: new Elemento(),
+    listaBolsasChegada: new Elemento(),
+    btnFecharChegada: new Elemento(),
+    btnConfirmarRecebimento: new Elemento(),
+    conferiBolsas: new Elemento(),
+  };
+  const status = ['recusado', 'pendente', 'em_analise', 'em_separacao', 'enviado', 'entregue'];
+  const pedidos = status.map((status_ped, etapa) => ({ id_ped: 10 + etapa, status_ped, etapa, url_requisicao: '/pdf/' + etapa }));
+  const consultas = [];
+
+  runInNewContext(ler('public/js/gestao/hospital/pedidos_jose.js'), {
+    document: { getElementById: (id) => elementos[id], createElement: () => new Elemento(), addEventListener() {} },
+    window: { location: { search: '' } },
+    URLSearchParams,
+    buscarDaAPI: async (url) => {
+      consultas.push(url);
+      if (url.startsWith('/pedidos?')) return { data: pedidos };
+      if (url === '/bolsas/14') return [{ isbt_formatado: 'LOTE-A', quantidade_reservada: 2 }];
+      return {};
+    },
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+
+  const botoes = listaPedidos.children.map((linha) => linha.children[3].children.at(-1));
+  assert.deepEqual(botoes.map((botao) => botao.disabled), [true, true, true, true, false, true]);
+  assert.equal(listaPedidos.children[4].children[4].children[0].href, '/pdf/4');
+  botoes[4].dispatchEvent(new Event('click'));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(consultas.at(-1), '/bolsas/14');
+  assert.equal(elementos.overlayChegada.hidden, false);
+  assert.equal(elementos.listaBolsasChegada.children[0].children[0].textContent, 'Lote LOTE-A · 2 unid.');
+  assert.equal(elementos.btnConfirmarRecebimento.disabled, true);
+  elementos.conferiBolsas.checked = true;
+  elementos.conferiBolsas.dispatchEvent(new Event('change'));
+  assert.equal(elementos.btnConfirmarRecebimento.disabled, false);
+});
 
 test('login do hemocentro usa o mesmo css e a mesma estrutura do login do hospital', () => {
   const hemocentro = ler('resources/views/gestao/hemocentro/Hem_Login.blade.php');

@@ -17,6 +17,10 @@ class PedidoResource extends JsonResource
     {
         $temRequisicao = filled($this->url_requisicao_transfusao_ped);
         $bolsasEmTransito = (int) ($this->bolsas_em_transito ?? 0);
+        $recebidas = (int) ($this->bolsas_recebidas ?? 0);
+        if ($this->status_ped === StatusPedido::Enviado && ! $this->bolsas_exists) {
+            $bolsasEmTransito += (int) $this->bolsas_reservadas;
+        }
 
         return [
             'id_ped' => $this->id_ped,
@@ -39,9 +43,10 @@ class PedidoResource extends JsonResource
                 $temRequisicao,
                 fn (): string => route('gestao.hospital.pedidos.requisicao', $this->id_ped),
             ),
-            'bolsas_recebidas' => (int) ($this->bolsas_recebidas ?? 0),
+            'bolsas_recebidas' => $recebidas,
             'bolsas_em_transito' => $bolsasEmTransito,
-            'pode_confirmar_chegada' => $this->status_ped === StatusPedido::Enviado && $bolsasEmTransito > 0,
+            'pode_confirmar_chegada' => $this->status_ped === StatusPedido::Enviado
+                && ($bolsasEmTransito > 0 || ($recebidas > 0 && $recebidas >= $this->quant_ped)),
         ];
     }
 }
